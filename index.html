@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تيوب جيلوكا | Tube Giloka</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0e0d;
+            --card-bg: #141a18;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #232d29;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 80px; overflow-x: hidden; }
+
+        /* الهيدر العلوي */
+        header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px; background: var(--card-bg); border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 50;
+        }
+        .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--accent); }
+        .search-bar {
+            width: 100%; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border);
+            background: var(--bg-dark); color: #fff; font-size: 13px; margin: 10px 16px 0;
+        }
+
+        /* مشغل الفيديو والإعلان */
+        #player-section { display: none; background: #000; position: sticky; top: 53px; z-index: 40; }
+        .video-wrapper { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
+        video { width: 100%; height: 100%; object-fit: contain; }
+
+        /* طبقة الإعلان فوق الفيديو */
+        #ad-overlay {
+            display: none; position: absolute; inset: 0; background: rgba(11, 14, 13, 0.96);
+            z-index: 100; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px;
+        }
+        .ad-badge { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); padding: 4px 10px; border-radius: 6px; font-size: 11px; color: #fbbf24; border: 1px solid #fbbf24; }
+        #ad-slot { width: 320px; height: 50px; background: #1f2937; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 12px; margin: 12px 0; }
+        #skip-ad-btn {
+            position: absolute; bottom: 14px; left: 14px; background: rgba(16, 185, 129, 0.2);
+            color: #fff; border: 1px solid var(--accent); padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        #skip-ad-btn:disabled { opacity: 0.6; cursor: not-allowed; background: #374151; border-color: #4b5563; }
+
+        .video-info { padding: 12px 16px; background: var(--card-bg); border-bottom: 1px solid var(--border); }
+        .video-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .video-meta { font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+
+        /* قوائم الصفحات */
+        .page { display: none; padding: 12px 16px; }
+        .page.active { display: block; }
+
+        .video-card { background: var(--card-bg); border-radius: 12px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--border); cursor: pointer; }
+        .video-thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #1f2937; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+        .card-body { padding: 10px 12px; }
+        .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .card-sub { font-size: 12px; color: var(--text-muted); }
+        .clean-badge { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--accent); background: rgba(16, 185, 129, 0.1); padding: 2px 8px; border-radius: 10px; }
+
+        /* قسم حسابي ولوحة الأرباح */
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .stat-card { background: var(--card-bg); border: 1px solid var(--border); padding: 14px; border-radius: 12px; text-align: center; }
+        .stat-val { font-size: 20px; font-weight: 800; color: var(--accent); }
+        .stat-label { font-size: 12px; color: var(--text-muted); }
+        .btn-primary { width: 100%; padding: 12px; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
+
+        /* نافذة الرفع والبث (+) */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; align-items: flex-end; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { width: 100%; max-width: 500px; background: var(--card-bg); border-radius: 20px 20px 0 0; padding: 20px; border-top: 2px solid var(--accent); }
+        .modal input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-dark); color: #fff; }
+        .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #fbbf24; margin: 10px 0; }
+
+        /* الشريط السفلي مع علامة (+) في المنتصف */
+        nav {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 65px;
+            background: var(--card-bg); border-top: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-around; z-index: 150;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--text-muted); cursor: pointer; }
+        .nav-item.active { color: var(--accent); }
+        .nav-plus {
+            width: 48px; height: 48px; border-radius: 50%; background: var(--accent);
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            font-size: 26px; font-weight: 700; margin-top: -18px; border: 4px solid var(--bg-dark); cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">▶ تيوب جيلوكا</div>
+    <div style="font-size: 12px; color: var(--text-muted);" id="user-name">زائر</div>
+</header>
+
+<!-- مشغل الفيديو -->
+<div id="player-section">
+    <div class="video-wrapper">
+        <video id="main-video" controls playsinline></video>
+        <!-- طبقة الإعلان -->
+        <div id="ad-overlay">
+            <div class="ad-badge">إعلان • تيوب جيلوكا</div>
+            <div style="font-size: 13px; color: #fff; margin-bottom: 6px;">إعلان قصير لدعم صانع المحتوى</div>
+            <!-- هنا يوضع كود إعلان Adsterra أو الشبكة الإعلانية -->
+            <div id="ad-slot">مساحة الإعلان (320×50)</div>
+            <button id="skip-ad-btn" disabled onclick="skipAd()">تخطي الإعلان (4)</button>
+        </div>
+    </div>
+    <div class="video-info">
+        <div class="video-title" id="playing-title">عنوان الفيديو</div>
+        <div class="video-meta">
+            <span id="playing-creator">اسم القناة</span>
+            <button onclick="closePlayer()" style="background:none;border:none;color:#ef4444;font-size:12px;cursor:pointer;">إغلاق المشغل ✕</button>
+        </div>
+    </div>
+</div>
+
+<!-- الصفحة الرئيسية -->
+<div id="page-home" class="page active">
+    <div id="videos-list">جاري تحميل الفيديوهات...</div>
+</div>
+
+<!-- صفحة استكشف -->
+<div id="page-explore" class="page">
+    <h3 style="margin-bottom: 12px;">استكشف المحتوى الهادف</h3>
+    <p style="font-size: 13px; color: var(--text-muted);">جميع الفيديوهات المنشورة تخضع للمراجعة للتأكد من خلوها من الموسيقى والأغاني والتبرج.</p>
+</div>
+
+<!-- صفحة حسابي (لوحة الأرباح + إحصائيات الفيديوهات) -->
+<div id="page-account" class="page">
+    <h3 style="margin-bottom: 14px;">لوحة الأرباح وإحصائياتي</h3>
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-val" id="stat-balance">$0.00</div>
+            <div class="stat-label">أرباحك المقدرة (70%)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="stat-views">0</div>
+            <div class="stat-label">إجمالي المشاهدات</div>
+        </div>
+    </div>
+    <div class="stat-card" style="margin-bottom: 16px;">
+        <div class="stat-val" id="stat-ads">0</div>
+        <div class="stat-label">إجمالي ظهورات الإعلانات</div>
+    </div>
+    <h4 style="margin-bottom: 10px;">فيديوهاتي والتفاعل</h4>
+    <div id="my-videos-list" style="font-size: 13px; color: var(--text-muted);">لا توجد فيديوهات بعد.</div>
+</div>
+
+<!-- نافذة زر (+) لرفع فيديو أو بدء بث -->
+<div id="upload-modal" class="modal">
+    <div class="modal-content">
+        <h3 style="margin-bottom: 12px; color: var(--accent);">إضافة محتوى جديد</h3>
+        <input type="text" id="up-title" placeholder="عنوان الفيديو أو البث المباشر">
+        <input type="url" id="up-url" placeholder="رابط الفيديو المباشر (MP4 / Cloudflare R2)">
+        <label class="checkbox-row">
+            <input type="checkbox" id="up-agree" style="width:auto;">
+            أتعهد بأن الفيديو خالٍ تماماً من الموسيقى والأغاني والتبرج والعري.
+        </label>
+        <button class="btn-primary" onclick="submitVideo()">رفع الفيديو للمراجعة</button>
+        <button class="btn-primary" style="background:#374151;" onclick="alert('ميزة البث المباشر سيتم تفعيلها فور ربط خادم البث!')">بدء بث مباشر</button>
+        <button onclick="closeUploadModal()" style="width:100%;background:none;border:none;color:#9ca3af;margin-top:12px;cursor:pointer;">إلغاء</button>
+    </div>
+</div>
+
+<!-- الشريط السفلي -->
+<nav>
+    <div class="nav-item active" onclick="switchPage('home', this)"><span>🏠</span><span>الرئيسية</span></div>
+    <div class="nav-item" onclick="switchPage('explore', this)"><span>🧭</span><span>استكشف</span></div>
+    <div class="nav-plus" onclick="openUploadModal()">+</div>
+    <div class="nav-item" onclick="switchPage('account', this); loadCreatorStats();"><span>👤</span><span>حسابي</span></div>
+</nav>
+
+<script>
+    const API_BASE = "https://tubegiloka1.pythonanywhere.com";
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    let currentUser = { id: "guest_1", name: "زائر" };
+
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        currentUser.id = String(tg.initDataUnsafe.user.id);
+        currentUser.name = tg.initDataUnsafe.user.first_name || "مستخدم";
+        tg.ready();
+        tg.expand();
+    }
+    document.getElementById("user-name").innerText = currentUser.name;
+
+    // متغيرات الإعلانات
+    const videoEl = document.getElementById("main-video");
+    const adOverlay = document.getElementById("ad-overlay");
+    const skipBtn = document.getElementById("skip-ad-btn");
+    let currentVideoId = null;
+    let lastAdTime = -1; // لمنع تكرار الإعلان في نفس الثانية
+    let preRollShown = false; // هل ظهر إعلان البداية؟
+    let countdownTimer = null;
+
+    // 1. جلب الفيديوهات للصفحة الرئيسية
+    async function loadVideos() {
+        const list = document.getElementById("videos-list");
+        try {
+            const res = await fetch(`${API_BASE}/api/videos`);
+            const videos = await res.json();
+            if (videos.length === 0) {
+                list.innerHTML = `<div style="text-align:center;color:#9ca3af;padding:40px 10px;">لا توجد فيديوهات منشورة حالياً.<br>اضغط على زر (+) لرفع أول فيديو!</div>`;
+                return;
+            }
+            list.innerHTML = videos.map(v => `
+                <div class="video-card" onclick='playVideo(${v.id}, "${v.title}", "${v.video_url}", "${v.creator_name || 'قناة هادفة'}")'>
+                    <div class="video-thumb">▶ اضغط للمشاهدة</div>
+                    <div class="card-body">
+                        <div class="card-title">${v.title}</div>
+                        <div class="card-sub">${v.creator_name || 'قناة هادفة'} • ${v.views} مشاهدة</div>
+                        <span class="clean-badge">✓ محتوى هادف وخالٍ من الموسيقى</span>
+                    </div>
+                </div>
+            `).join("");
+        } catch (e) {
+            list.innerHTML = `<div style="text-align:center;color:#ef4444;padding:20px;">تعذر الاتصال بالسيرفر</div>`;
+        }
+    }
+
+    // 2. تشغيل الفيديو وتفعيل إعلان البداية (00:00)
+    function playVideo(id, title, url, creator) {
+        currentVideoId = id;
+        preRollShown = false;
+        lastAdTime = 0;
+
+        document.getElementById("player-section").style.display = "block";
+        document.getElementById("playing-title").innerText = title;
+        document.getElementById("playing-creator").innerText = creator;
+        videoEl.src = url;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // إظهار إعلان البداية فوراً عند الدقيقة 00:00
+        showAd();
+    }
+
+    // 3. مراقبة وقت الفيديو لإظهار إعلان كل 5 دقائق (300 ثانية)
+    videoEl.addEventListener("timeupdate", () => {
+        if (!preRollShown) return;
+        const currentSec = Math.floor(videoEl.currentTime);
+        // كل 300 ثانية (5 دقائق)
+        if (currentSec > 0 && currentSec % 300 === 0 && currentSec !== lastAdTime) {
+            lastAdTime = currentSec;
+            showAd();
+        }
+    });
+
+    // 4. عرض الإعلان مع عدّاد 4 ثوانٍ
+    function showAd() {
+        videoEl.pause();
+        adOverlay.style.display = "flex";
+        let timeLeft = 4;
+        skipBtn.disabled = true;
+        skipBtn.innerText = `تخطي الإعلان (${timeLeft})`;
+
+        clearInterval(countdownTimer);
+        countdownTimer = setInterval(() => {
+            timeLeft--;
+            if (timeLeft <= 0) {
+                clearInterval(countdownTimer);
+                skipBtn.disabled = false;
+                skipBtn.innerText = "تخطي الإعلان ⏭";
+            } else {
+                skipBtn.innerText = `تخطي الإعلان (${timeLeft})`;
+            }
+        }, 1000);
+    }
+
+    // 5. تخطي الإعلان واستكمال الفيديو وتسجيل الظهور في السيرفر
+    function skipAd() {
+        adOverlay.style.display = "none";
+        preRollShown = true;
+        videoEl.play();
+
+        if (currentVideoId) {
+            fetch(`${API_BASE}/api/track-ad`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ video_id: currentVideoId, country: "IQ" })
+            }).catch(() => {});
+        }
+    }
+
+    function closePlayer() {
+        videoEl.pause();
+        document.getElementById("player-section").style.display = "none";
+    }
+
+    // 6. رفع فيديو جديد
+    async function submitVideo() {
+        const title = document.getElementById("up-title").value.trim();
+        const url = document.getElementById("up-url").value.trim();
+        const agreed = document.getElementById("up-agree").checked;
+
+        if (!title || !url) return alert("يرجى إدخال عنوان ورابط الفيديو.");
+        if (!agreed) return alert("يجب الموافقة على شروط النشر (منع الموسيقى والتبرج).");
+
+        try {
+            const res = await fetch(`${API_BASE}/api/upload`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    telegram_id: currentUser.id,
+                    name: currentUser.name,
+                    title: title,
+                    video_url: url
+                })
+            });
+            const data = await res.json();
+            alert(data.message);
+            closeUploadModal();
+        } catch (e) {
+            alert("حدث خطأ أثناء الإرسال، تأكد من اتصال السيرفر.");
+        }
+    }
+
+    // 7. تحميل لوحة الأرباح وإحصائيات الفيديوهات
+    async function loadCreatorStats() {
+        try {
+            const res = await fetch(`${API_BASE}/api/creator-stats/${currentUser.id}`);
+            const data = await res.json();
+            document.getElementById("stat-balance").innerText = `$${data.balance.toFixed(2)}`;
+            document.getElementById("stat-views").innerText = data.total_views;
+            document.getElementById("stat-ads").innerText = data.total_ads;
+
+            const container = document.getElementById("my-videos-list");
+            if (data.videos.length === 0) {
+                container.innerHTML = "لم تقم برفع أي فيديوهات بعد.";
+            } else {
+                container.innerHTML = data.videos.map(v => `
+                    <div class="stat-card" style="text-align:right;margin-bottom:8px;">
+                        <div style="font-weight:700;">${v.title}</div>
+                        <div style="font-size:12px;color:#9ca3af;margin-top:4px;">
+                            الحالة: ${v.status === 'approved' ? '✅ منشور' : '⏳ قيد المراجعة'} | المشاهدات: ${v.views} | الإعلانات: ${v.ad_impressions}
+                        </div>
+                    </div>
+                `).join("");
+            }
+        } catch (e) {}
+    }
+
+    // التنقل بين الصفحات
+    function switchPage(pageId, el) {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById(`page-${pageId}`).classList.add("active");
+        document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+        el.classList.add("active");
+    }
+
+    function openUploadModal() { document.getElementById("upload-modal").classList.add("show"); }
+    function closeUploadModal() { document.getElementById("upload-modal").classList.remove("show"); }
+
+    loadVideos();
+</script>
+</body>
+</html>
