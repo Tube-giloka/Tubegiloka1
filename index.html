@@ -5,358 +5,468 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>تيوب جيلوكا | Tube Giloka</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #0b0e0d;
-            --card-bg: #141a18;
+            --bg: #0b0e0d;
+            --card: #141a18;
+            --surface: #1f2926;
             --accent: #10b981;
-            --accent-hover: #059669;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
             --border: #232d29;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 80px; overflow-x: hidden; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 72px; overflow-x: hidden; }
 
         /* الهيدر العلوي */
         header {
             display: flex; align-items: center; justify-content: space-between;
-            padding: 12px 16px; background: var(--card-bg); border-bottom: 1px solid var(--border);
-            position: sticky; top: 0; z-index: 50;
+            padding: 10px 14px; background: var(--bg); border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 60;
         }
-        .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--accent); }
-        .search-bar {
-            width: 100%; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border);
-            background: var(--bg-dark); color: #fff; font-size: 13px; margin: 10px 16px 0;
+        .logo { font-weight: 800; font-size: 18px; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+        .header-icons { display: flex; align-items: center; gap: 14px; font-size: 18px; }
+        .avatar-btn {
+            width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #000;
+            font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer;
         }
 
-        /* مشغل الفيديو والإعلان */
-        #player-section { display: none; background: #000; position: sticky; top: 53px; z-index: 40; }
-        .video-wrapper { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
-        video { width: 100%; height: 100%; object-fit: contain; }
-
-        /* طبقة الإعلان فوق الفيديو */
-        #ad-overlay {
-            display: none; position: absolute; inset: 0; background: rgba(11, 14, 13, 0.96);
-            z-index: 100; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px;
-        }
-        .ad-badge { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); padding: 4px 10px; border-radius: 6px; font-size: 11px; color: #fbbf24; border: 1px solid #fbbf24; }
-        #ad-slot { width: 320px; height: 50px; background: #1f2937; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 12px; margin: 12px 0; }
-        #skip-ad-btn {
-            position: absolute; bottom: 14px; left: 14px; background: rgba(16, 185, 129, 0.2);
-            color: #fff; border: 1px solid var(--accent); padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer;
-        }
-        #skip-ad-btn:disabled { opacity: 0.6; cursor: not-allowed; background: #374151; border-color: #4b5563; }
-
-        .video-info { padding: 12px 16px; background: var(--card-bg); border-bottom: 1px solid var(--border); }
-        .video-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-        .video-meta { font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
-
-        /* قوائم الصفحات */
-        .page { display: none; padding: 12px 16px; }
+        /* الصفحات */
+        .page { display: none; min-height: calc(100vh - 130px); }
         .page.active { display: block; }
 
-        .video-card { background: var(--card-bg); border-radius: 12px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--border); cursor: pointer; }
-        .video-thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #1f2937; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
-        .card-body { padding: 10px 12px; }
-        .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-        .card-sub { font-size: 12px; color: var(--text-muted); }
-        .clean-badge { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--accent); background: rgba(16, 185, 129, 0.1); padding: 2px 8px; border-radius: 10px; }
+        /* مشغل الفيديو والإعلان */
+        #player-section { display: none; background: #000; position: sticky; top: 51px; z-index: 50; }
+        .video-wrapper { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
+        video { width: 100%; height: 100%; object-fit: contain; }
+        #ad-overlay {
+            display: none; position: absolute; inset: 0; background: rgba(11,14,13,0.96);
+            z-index: 90; flex-direction: column; align-items: center; justify-content: center; padding: 12px;
+        }
+        #ad-slot { width: 320px; height: 50px; background: #1f2937; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 12px; margin: 10px 0; }
+        #skip-ad-btn {
+            position: absolute; bottom: 12px; left: 12px; background: rgba(16,185,129,0.2);
+            color: #fff; border: 1px solid var(--accent); padding: 6px 14px; border-radius: 6px; font-weight: 700; cursor: pointer;
+        }
+        #skip-ad-btn:disabled { opacity: 0.6; background: #374151; border-color: #4b5563; }
 
-        /* قسم حسابي ولوحة الأرباح */
-        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-        .stat-card { background: var(--card-bg); border: 1px solid var(--border); padding: 14px; border-radius: 12px; text-align: center; }
-        .stat-val { font-size: 20px; font-weight: 800; color: var(--accent); }
-        .stat-label { font-size: 12px; color: var(--text-muted); }
-        .btn-primary { width: 100%; padding: 12px; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
+        /* بطاقات الفيديوهات */
+        .video-card { margin-bottom: 14px; background: var(--card); border-bottom: 1px solid var(--border); cursor: pointer; }
+        .video-thumb { width: 100%; aspect-ratio: 16/9; background: #1f2937; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
+        .card-info { display: flex; gap: 10px; padding: 10px 12px; }
+        .channel-dot { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
 
-        /* نافذة الرفع والبث (+) */
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; align-items: flex-end; justify-content: center; }
-        .modal.show { display: flex; }
-        .modal-content { width: 100%; max-width: 500px; background: var(--card-bg); border-radius: 20px 20px 0 0; padding: 20px; border-top: 2px solid var(--accent); }
-        .modal input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-dark); color: #fff; }
-        .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #fbbf24; margin: 10px 0; }
+        /* أزرار التفاعل */
+        .action-row { display: flex; gap: 8px; padding: 8px 12px; overflow-x: auto; border-bottom: 1px solid var(--border); background: var(--card); }
+        .pill-btn { background: var(--surface); color: var(--text); border: none; padding: 6px 14px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+        .pill-btn.primary { background: var(--accent); color: #000; font-weight: 700; }
 
-        /* الشريط السفلي مع علامة (+) في المنتصف */
+        /* تبويبات القناة */
+        .tabs { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; background: var(--bg); }
+        .tab-btn { padding: 10px 16px; background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; border-bottom: 2px solid transparent; cursor: pointer; }
+        .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+        /* الإحصاءات */
+        .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; padding: 14px; background: var(--card); border-radius: 12px; margin: 12px; }
+        .stat-num { font-size: 18px; font-weight: 800; color: var(--accent); }
+        .stat-lbl { font-size: 11px; color: var(--muted); }
+
+        /* القوائم والإعدادات */
+        .list-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 14px; }
+        .list-section { padding: 10px 16px 4px; font-size: 12px; color: var(--accent); font-weight: 700; }
+
+        /* نافذة زر (+) بـ 4 تبويبات (فيديو | Shorts | بث مباشر | منشور) */
+        .fullscreen-modal { display: none; position: fixed; inset: 0; background: #000; z-index: 200; flex-direction: column; }
+        .fullscreen-modal.show { display: flex; }
+        .create-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; overflow-y: auto; }
+        .create-tabs { display: flex; justify-content: center; gap: 10px; padding: 14px; background: #111; border-top: 1px solid #222; }
+        .c-tab { padding: 6px 14px; border-radius: 20px; color: #9ca3af; font-size: 13px; cursor: pointer; border: none; background: transparent; }
+        .c-tab.active { background: #fff; color: #000; font-weight: 700; }
+
+        /* الشريط السفلي (5 عناصر مثل يوتيوب) */
         nav {
-            position: fixed; bottom: 0; left: 0; right: 0; height: 65px;
-            background: var(--card-bg); border-top: 1px solid var(--border);
+            position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
+            background: var(--bg); border-top: 1px solid var(--border);
             display: flex; align-items: center; justify-content: space-around; z-index: 150;
         }
-        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--text-muted); cursor: pointer; }
-        .nav-item.active { color: var(--accent); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--muted); cursor: pointer; gap: 2px; }
+        .nav-item.active { color: var(--accent); font-weight: 700; }
         .nav-plus {
-            width: 48px; height: 48px; border-radius: 50%; background: var(--accent);
-            color: #fff; display: flex; align-items: center; justify-content: center;
-            font-size: 26px; font-weight: 700; margin-top: -18px; border: 4px solid var(--bg-dark); cursor: pointer;
+            width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--text);
+            color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer;
         }
+
+        /* نوافذ منبثقة عامة */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 250; align-items: flex-end; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-box { width: 100%; max-width: 480px; background: var(--card); border-radius: 18px 18px 0 0; padding: 20px; border-top: 2px solid var(--accent); }
+        input, textarea { width: 100%; padding: 10px; margin: 6px 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: #fff; font-size: 13px; }
     </style>
 </head>
 <body>
 
 <header>
     <div class="logo">▶ تيوب جيلوكا</div>
-    <div style="font-size: 12px; color: var(--text-muted);" id="user-name">زائر</div>
+    <div class="header-icons">
+        <span onclick="alert('البحث في الفيديوهات')">🔍</span>
+        <span onclick="alert('الإشعارات')">🔔</span>
+        <div class="avatar-btn" id="header-avatar" onclick="switchPage('you')">؟</div>
+    </div>
 </header>
 
-<!-- مشغل الفيديو -->
+<!-- مشغل الفيديو + الإعلان -->
 <div id="player-section">
     <div class="video-wrapper">
         <video id="main-video" controls playsinline></video>
-        <!-- طبقة الإعلان -->
         <div id="ad-overlay">
-            <div class="ad-badge">إعلان • تيوب جيلوكا</div>
-            <div style="font-size: 13px; color: #fff; margin-bottom: 6px;">إعلان قصير لدعم صانع المحتوى</div>
-            <!-- هنا يوضع كود إعلان Adsterra أو الشبكة الإعلانية -->
+            <div style="font-size:12px;color:#fbbf24;">إعلان • تيوب جيلوكا</div>
             <div id="ad-slot">مساحة الإعلان (320×50)</div>
             <button id="skip-ad-btn" disabled onclick="skipAd()">تخطي الإعلان (4)</button>
         </div>
     </div>
-    <div class="video-info">
-        <div class="video-title" id="playing-title">عنوان الفيديو</div>
-        <div class="video-meta">
-            <span id="playing-creator">اسم القناة</span>
-            <button onclick="closePlayer()" style="background:none;border:none;color:#ef4444;font-size:12px;cursor:pointer;">إغلاق المشغل ✕</button>
+    <div style="padding:10px 12px; background:var(--card);">
+        <div id="playing-title" style="font-weight:700;font-size:15px;">عنوان الفيديو</div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px;">
+            <span id="playing-creator">القناة</span>
+            <span onclick="closePlayer()" style="color:#ef4444;cursor:pointer;">إغلاق ✕</span>
         </div>
+    </div>
+    <div class="action-row">
+        <button class="pill-btn primary" onclick="requireLogin(() => alert('تم الاشتراك في القناة!'))">🔔 اشتراك</button>
+        <button class="pill-btn" onclick="requireLogin(() => alert('تم الإعجاب!'))">👍 إعجاب</button>
+        <button class="pill-btn" onclick="requireLogin(() => alert('أضف تعليقك'))">💬 تعليق</button>
+        <button class="pill-btn" onclick="alert('تم نسخ الرابط')">↗ مشاركة</button>
     </div>
 </div>
 
-<!-- الصفحة الرئيسية -->
+<!-- 1. الرئيسية -->
 <div id="page-home" class="page active">
-    <div id="videos-list">جاري تحميل الفيديوهات...</div>
+    <div id="home-videos">جاري التحميل...</div>
 </div>
 
-<!-- صفحة استكشف -->
-<div id="page-explore" class="page">
-    <h3 style="margin-bottom: 12px;">استكشف المحتوى الهادف</h3>
-    <p style="font-size: 13px; color: var(--text-muted);">جميع الفيديوهات المنشورة تخضع للمراجعة للتأكد من خلوها من الموسيقى والأغاني والتبرج.</p>
+<!-- 2. Shorts -->
+<div id="page-shorts" class="page" style="text-align:center; padding:40px 20px;">
+    <h3>⚡ فيديوهات Shorts</h3>
+    <p style="font-size:13px; color:var(--muted); margin-top:8px;">مقاطع قصيرة هادفة وخالية من الموسيقى والأغاني.</p>
+    <div id="shorts-list" style="margin-top:20px;">لا توجد مقاطع Shorts بعد.</div>
 </div>
 
-<!-- صفحة حسابي (لوحة الأرباح + إحصائيات الفيديوهات) -->
-<div id="page-account" class="page">
-    <h3 style="margin-bottom: 14px;">لوحة الأرباح وإحصائياتي</h3>
-    <div class="stat-grid">
-        <div class="stat-card">
-            <div class="stat-val" id="stat-balance">$0.00</div>
-            <div class="stat-label">أرباحك المقدرة (70%)</div>
+<!-- 3. الاشتراكات -->
+<div id="page-subs" class="page" style="padding:20px; text-align:center;">
+    <h3>📺 الاشتراكات</h3>
+    <p style="font-size:13px; color:var(--muted); margin-top:8px;">القنوات التي اشتركت بها ستظهر هنا.</p>
+    <button class="pill-btn primary" style="margin:16px auto;" onclick="requireLogin(() => alert('تم تحديث الاشتراكات'))">تسجيل الدخول لعرض اشتراكاتك</button>
+</div>
+
+<!-- 4. أنت (حسابي + السجل + قوائم التشغيل) -->
+<div id="page-you" class="page">
+    <div style="display:flex; align-items:center; gap:12px; padding:16px; background:var(--card);">
+        <div class="avatar-btn" style="width:56px;height:56px;font-size:22px;" id="profile-avatar">؟</div>
+        <div>
+            <div style="font-size:18px;font-weight:800;" id="profile-name">زائر</div>
+            <div style="font-size:12px;color:var(--muted);" id="profile-handle">سجّل دخولك لإنشاء قناة</div>
+            <div style="font-size:12px;color:var(--accent);margin-top:4px;cursor:pointer;" onclick="openChannelPage()">مشاهدة القناة ›</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-val" id="stat-views">0</div>
-            <div class="stat-label">إجمالي المشاهدات</div>
+    </div>
+    <div class="action-row">
+        <button class="pill-btn" onclick="openLoginModal()">G حساب Google</button>
+        <button class="pill-btn" onclick="openStatsPage()">📊 الإحصاءات والأرباح</button>
+        <button class="pill-btn" onclick="openEditChannel()">✎ تعديل القناة</button>
+        <button class="pill-btn" onclick="switchPage('settings')">⚙ الإعدادات</button>
+    </div>
+    <div class="list-section">السجلّ</div>
+    <div style="padding:12px 16px; font-size:13px; color:var(--muted);">لم تشاهد أي فيديوهات بعد.</div>
+    <div class="list-section">قوائم التشغيل</div>
+    <div style="padding:12px 16px; font-size:13px; color:var(--muted);">الفيديوهات التي أعجبتك • المشاهدة لاحقاً</div>
+</div>
+
+<!-- 5. صفحة القناة (مطابقة للصور) -->
+<div id="page-channel" class="page">
+    <div style="padding:16px; display:flex; align-items:center; gap:14px;">
+        <div class="avatar-btn" style="width:68px;height:68px;font-size:26px;" id="ch-avatar">ج</div>
+        <div>
+            <div style="font-size:20px;font-weight:800;" id="ch-name">اسمي</div>
+            <div style="font-size:12px;color:var(--muted);" id="ch-handle">@handle</div>
+            <div style="font-size:12px;color:var(--muted);" id="ch-subs">0 مشتركين</div>
         </div>
     </div>
-    <div class="stat-card" style="margin-bottom: 16px;">
-        <div class="stat-val" id="stat-ads">0</div>
-        <div class="stat-label">إجمالي ظهورات الإعلانات</div>
+    <div style="display:flex; gap:8px; padding:0 16px 12px;">
+        <button class="pill-btn" style="flex:1;justify-content:center;" onclick="openStatsPage()">📊 الإحصاءات</button>
+        <button class="pill-btn" style="flex:1;justify-content:center;" onclick="openEditChannel()">✎ تعديل القناة</button>
     </div>
-    <h4 style="margin-bottom: 10px;">فيديوهاتي والتفاعل</h4>
-    <div id="my-videos-list" style="font-size: 13px; color: var(--text-muted);">لا توجد فيديوهات بعد.</div>
-</div>
-
-<!-- نافذة زر (+) لرفع فيديو أو بدء بث -->
-<div id="upload-modal" class="modal">
-    <div class="modal-content">
-        <h3 style="margin-bottom: 12px; color: var(--accent);">إضافة محتوى جديد</h3>
-        <input type="text" id="up-title" placeholder="عنوان الفيديو أو البث المباشر">
-        <input type="url" id="up-url" placeholder="رابط الفيديو المباشر (MP4 / Cloudflare R2)">
-        <label class="checkbox-row">
-            <input type="checkbox" id="up-agree" style="width:auto;">
-            أتعهد بأن الفيديو خالٍ تماماً من الموسيقى والأغاني والتبرج والعري.
-        </label>
-        <button class="btn-primary" onclick="submitVideo()">رفع الفيديو للمراجعة</button>
-        <button class="btn-primary" style="background:#374151;" onclick="alert('ميزة البث المباشر سيتم تفعيلها فور ربط خادم البث!')">بدء بث مباشر</button>
-        <button onclick="closeUploadModal()" style="width:100%;background:none;border:none;color:#9ca3af;margin-top:12px;cursor:pointer;">إلغاء</button>
+    <div class="tabs">
+        <button class="tab-btn active">الصفحة الرئيسية</button>
+        <button class="tab-btn">الفيديوهات</button>
+        <button class="tab-btn">قوائم التشغيل</button>
+        <button class="tab-btn">المنشورات</button>
+    </div>
+    <div style="text-align:center; padding:50px 20px;">
+        <div style="font-size:42px;margin-bottom:10px;">🎬</div>
+        <div style="font-weight:700;font-size:16px;">إنشاء المحتوى على أي جهاز</div>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 16px;">بإمكانك تسجيل المحتوى وتحميله من هنا.</p>
+        <button class="pill-btn primary" style="margin:auto;padding:10px 28px;" onclick="openCreateModal()">إنشاء</button>
     </div>
 </div>
 
-<!-- الشريط السفلي -->
+<!-- 6. الإحصاءات (مطابقة للصورة + أرباح 70%) -->
+<div id="page-stats" class="page">
+    <div style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:20px;font-weight:800;">الإحصاءات</span>
+        <span style="font-size:12px;color:var(--muted);">جميع الأوقات</span>
+    </div>
+    <div style="text-align:center;padding:10px;">
+        <div style="font-size:32px;font-weight:800;color:var(--accent);" id="st-earnings">$0.00</div>
+        <div style="font-size:12px;color:var(--muted);">أرباحك المقدرة (70% من الإعلانات)</div>
+    </div>
+    <div class="stats-bar">
+        <div><div class="stat-num" id="st-subs">0</div><div class="stat-lbl">المشتركون</div></div>
+        <div><div class="stat-num" id="st-views">0</div><div class="stat-lbl">المشاهدات</div></div>
+        <div><div class="stat-num" id="st-likes">0</div><div class="stat-lbl">المعجبون</div></div>
+        <div><div class="stat-num" id="st-comments">0</div><div class="stat-lbl">التعليقات</div></div>
+    </div>
+</div>
+
+<!-- 7. تعديل القناة -->
+<div id="page-edit-channel" class="page" style="padding:16px;">
+    <h3 style="margin-bottom:14px;">تعديل القناة</h3>
+    <label style="font-size:12px;color:var(--muted);">الاسم</label>
+    <input type="text" id="ed-name">
+    <label style="font-size:12px;color:var(--muted);">الاسم المعرّف (@handle)</label>
+    <input type="text" id="ed-handle">
+    <label style="font-size:12px;color:var(--muted);">الوصف</label>
+    <textarea id="ed-bio" rows="3" placeholder="إضافة وصف للقناة..."></textarea>
+    <button class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;" onclick="saveChannelEdits()">حفظ التغييرات</button>
+</div>
+
+<!-- 8. الإعدادات الكاملة -->
+<div id="page-settings" class="page">
+    <div class="list-section">الحساب</div>
+    <div class="list-item">إعدادات عامة <span>›</span></div>
+    <div class="list-item" onclick="openLoginModal()">تبديل الحساب / تسجيل الدخول <span>›</span></div>
+    <div class="list-item">الإشعارات <span>›</span></div>
+    <div class="list-item">الخصوصية <span>›</span></div>
+    <div class="list-section">إعدادات الفيديو والصوت المفضّلة</div>
+    <div class="list-item">الإعدادات المفضّلة لجودة الفيديو <span>HD</span></div>
+    <div class="list-item">التشغيل التلقائي <span>مفعّل</span></div>
+    <div class="list-item">توفير البيانات <span>›</span></div>
+    <div class="list-section">المساعدة والسياسة</div>
+    <div class="list-item">بنود خدمة تيوب جيلوكا (خلو من الموسيقى والتبرج) <span>›</span></div>
+    <div class="list-item">إرسال ملاحظات <span>›</span></div>
+</div>
+
+<!-- نافذة زر (+) الكاملة (فيديو | Shorts | بث مباشر | منشور) -->
+<div id="create-modal" class="fullscreen-modal">
+    <div style="display:flex;justify-content:space-between;padding:14px 16px;">
+        <span style="font-weight:700;">إنشاء محتوى جديد</span>
+        <span style="font-size:20px;cursor:pointer;" onclick="closeCreateModal()">✕</span>
+    </div>
+    <div class="create-body" id="create-content-area">
+        <!-- يتغير المحتوى حسب التبويب المختار -->
+    </div>
+    <div class="create-tabs">
+        <button class="c-tab active" onclick="switchCreateTab('video', this)">فيديو</button>
+        <button class="c-tab" onclick="switchCreateTab('short', this)">Shorts</button>
+        <button class="c-tab" onclick="switchCreateTab('live', this)">بث مباشر</button>
+        <button class="c-tab" onclick="switchCreateTab('post', this)">منشور</button>
+    </div>
+</div>
+
+<!-- نافذة تسجيل الدخول بـ Google -->
+<div id="login-modal" class="modal">
+    <div class="modal-box" style="text-align:center;">
+        <h3 style="color:var(--accent);margin-bottom:8px;">سجّل الدخول للمتابعة</h3>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">اربط حسابك بـ Google للاشتراك أو الإعجاب أو التعليق أو إنشاء قناة.</p>
+        <div id="g_id_onload" data-client_id="YOUR_GOOGLE_CLIENT_ID" data-callback="handleGoogleLogin"></div>
+        <div class="g_id_signin" data-type="standard" data-size="large" data-theme="filled_black" style="display:flex;justify-content:center;"></div>
+        <button class="pill-btn" style="margin:14px auto 0;background:transparent;color:#9ca3af;" onclick="document.getElementById('login-modal').classList.remove('show')">إلغاء</button>
+    </div>
+</div>
+
+<!-- الشريط السفلي (5 أقسام مثل يوتيوب) -->
 <nav>
     <div class="nav-item active" onclick="switchPage('home', this)"><span>🏠</span><span>الرئيسية</span></div>
-    <div class="nav-item" onclick="switchPage('explore', this)"><span>🧭</span><span>استكشف</span></div>
-    <div class="nav-plus" onclick="openUploadModal()">+</div>
-    <div class="nav-item" onclick="switchPage('account', this); loadCreatorStats();"><span>👤</span><span>حسابي</span></div>
+    <div class="nav-item" onclick="switchPage('shorts', this)"><span>⚡</span><span>Shorts</span></div>
+    <div class="nav-plus" onclick="openCreateModal()">+</div>
+    <div class="nav-item" onclick="switchPage('subs', this)"><span>📺</span><span>الاشتراكات</span></div>
+    <div class="nav-item" onclick="switchPage('you', this)"><span>👤</span><span>أنت</span></div>
 </nav>
 
 <script>
     const API_BASE = "https://tubegiloka1.pythonanywhere.com";
-    const tg = window.Telegram ? window.Telegram.WebApp : null;
-    let currentUser = { id: "guest_1", name: "زائر" };
-
-    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-        currentUser.id = String(tg.initDataUnsafe.user.id);
-        currentUser.name = tg.initDataUnsafe.user.first_name || "مستخدم";
-        tg.ready();
-        tg.expand();
-    }
-    document.getElementById("user-name").innerText = currentUser.name;
-
-    // متغيرات الإعلانات
+    let user = { id: "guest", name: "زائر", handle: "@guest", subs: 0, loggedIn: false };
+    let currentVideoId = null, preRollDone = false, lastAdSec = -1, adTimer = null;
     const videoEl = document.getElementById("main-video");
-    const adOverlay = document.getElementById("ad-overlay");
-    const skipBtn = document.getElementById("skip-ad-btn");
-    let currentVideoId = null;
-    let lastAdTime = -1; // لمنع تكرار الإعلان في نفس الثانية
-    let preRollShown = false; // هل ظهر إعلان البداية؟
-    let countdownTimer = null;
 
-    // 1. جلب الفيديوهات للصفحة الرئيسية
-    async function loadVideos() {
-        const list = document.getElementById("videos-list");
-        try {
-            const res = await fetch(`${API_BASE}/api/videos`);
-            const videos = await res.json();
-            if (videos.length === 0) {
-                list.innerHTML = `<div style="text-align:center;color:#9ca3af;padding:40px 10px;">لا توجد فيديوهات منشورة حالياً.<br>اضغط على زر (+) لرفع أول فيديو!</div>`;
-                return;
-            }
-            list.innerHTML = videos.map(v => `
-                <div class="video-card" onclick='playVideo(${v.id}, "${v.title}", "${v.video_url}", "${v.creator_name || 'قناة هادفة'}")'>
-                    <div class="video-thumb">▶ اضغط للمشاهدة</div>
-                    <div class="card-body">
-                        <div class="card-title">${v.title}</div>
-                        <div class="card-sub">${v.creator_name || 'قناة هادفة'} • ${v.views} مشاهدة</div>
-                        <span class="clean-badge">✓ محتوى هادف وخالٍ من الموسيقى</span>
-                    </div>
-                </div>
-            `).join("");
-        } catch (e) {
-            list.innerHTML = `<div style="text-align:center;color:#ef4444;padding:20px;">تعذر الاتصال بالسيرفر</div>`;
+    // دعم تلقائي لمستخدم تلجرام إذا فتح داخل البوت
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe.user) {
+        const u = window.Telegram.WebApp.initDataUnsafe.user;
+        user.id = String(u.id);
+        user.name = u.first_name;
+        user.handle = "@" + (u.username || u.first_name);
+        user.loggedIn = true;
+        updateProfileUI();
+    }
+
+    function updateProfileUI() {
+        document.getElementById("header-avatar").innerText = user.name.charAt(0);
+        document.getElementById("profile-avatar").innerText = user.name.charAt(0);
+        document.getElementById("profile-name").innerText = user.name;
+        document.getElementById("profile-handle").innerText = user.handle;
+        document.getElementById("ch-avatar").innerText = user.name.charAt(0);
+        document.getElementById("ch-name").innerText = user.name;
+        document.getElementById("ch-handle").innerText = user.handle;
+        document.getElementById("ch-subs").innerText = `${user.subs} مشتركين`;
+    }
+
+    function handleGoogleLogin(res) {
+        const p = JSON.parse(atob(res.credential.split('.')[1]));
+        user.id = p.sub; user.name = p.name; user.handle = "@" + p.email.split('@')[0]; user.loggedIn = true;
+        fetch(`${API_BASE}/api/auth`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ user_uid: user.id, name: user.name, email: p.email, handle: user.handle }) });
+        updateProfileUI();
+        document.getElementById("login-modal").classList.remove("show");
+    }
+
+    function requireLogin(cb) { if (!user.loggedIn) return openLoginModal(); cb(); }
+    function openLoginModal() { document.getElementById("login-modal").classList.add("show"); }
+
+    function switchPage(id, el) {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById(`page-${id}`).classList.add("active");
+        if (el) {
+            document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+            el.classList.add("active");
         }
     }
 
-    // 2. تشغيل الفيديو وتفعيل إعلان البداية (00:00)
-    function playVideo(id, title, url, creator) {
-        currentVideoId = id;
-        preRollShown = false;
-        lastAdTime = 0;
+    function openChannelPage() { switchPage('channel'); }
+    function openEditChannel() {
+        document.getElementById("ed-name").value = user.name;
+        document.getElementById("ed-handle").value = user.handle;
+        switchPage('edit-channel');
+    }
+    function saveChannelEdits() {
+        user.name = document.getElementById("ed-name").value;
+        user.handle = document.getElementById("ed-handle").value;
+        updateProfileUI();
+        fetch(`${API_BASE}/api/channel/update`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ user_uid: user.id, name: user.name, handle: user.handle, bio: document.getElementById("ed-bio").value }) });
+        alert("تم حفظ تعديلات القناة!");
+        switchPage('channel');
+    }
 
+    async function openStatsPage() {
+        switchPage('stats');
+        try {
+            const r = await fetch(`${API_BASE}/api/creator-stats/${user.id}`);
+            const d = await r.json();
+            document.getElementById("st-earnings").innerText = `$${d.balance.toFixed(2)}`;
+            document.getElementById("st-subs").innerText = d.subscribers;
+            document.getElementById("st-views").innerText = d.total_views;
+            document.getElementById("st-likes").innerText = d.total_likes;
+            document.getElementById("st-comments").innerText = d.total_comments;
+        } catch(e){}
+    }
+
+    // نافذة زر (+) والتبويبات الـ 4
+    function openCreateModal() { document.getElementById("create-modal").classList.add("show"); switchCreateTab('video', document.querySelector('.c-tab')); }
+    function closeCreateModal() { document.getElementById("create-modal").classList.remove("show"); }
+
+    function switchCreateTab(type, btn) {
+        document.querySelectorAll('.c-tab').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        const area = document.getElementById("create-content-area");
+        if (type === 'video' || type === 'short') {
+            area.innerHTML = `
+                <h3 style="color:var(--accent);margin-bottom:10px;">${type === 'short' ? 'إنشاء فيديو Shorts' : 'رفع فيديو جديد'}</h3>
+                <input type="text" id="up-title" placeholder="عنوان الفيديو">
+                <input type="url" id="up-url" placeholder="رابط الفيديو المباشر (Cloudflare R2 MP4)">
+                <button class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;" onclick="uploadContent('${type}')">نشر الآن</button>
+            `;
+        } else if (type === 'live') {
+            area.innerHTML = `
+                <div style="font-size:48px;margin-bottom:10px;">🗝️</div>
+                <h3>أوشكت على الانتهاء</h3>
+                <p style="font-size:13px;color:var(--muted);margin:10px 0 20px;">حاوِل إنشاء المزيد من فيديوهات Shorts لاستقطاب 50 مشتركاً والتمكّن من استخدام ميزة البث المباشر.</p>
+                <button class="pill-btn primary" style="padding:10px 24px;" onclick="switchCreateTab('short')">إنشاء فيديوهات Shorts</button>
+            `;
+        } else if (type === 'post') {
+            area.innerHTML = `
+                <h3 style="margin-bottom:10px;">نشر منشور جديد</h3>
+                <textarea rows="4" placeholder="اكتب شيئاً لمتابعيك..."></textarea>
+                <button class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;" onclick="alert('تم نشر المنشور!')">نشر</button>
+            `;
+        }
+    }
+
+    async function uploadContent(type) {
+        const title = document.getElementById("up-title").value.trim();
+        const url = document.getElementById("up-url").value.trim();
+        if (!title || !url) return alert("يرجى إدخال العنوان والرابط.");
+        await fetch(`${API_BASE}/api/upload`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ user_uid: user.id, name: user.name, title, video_url: url, video_type: type }) });
+        alert("تم النشر بنجاح!");
+        closeCreateModal();
+        loadVideos();
+    }
+
+    // جلب الفيديوهات وتشغيل الإعلان (البداية + كل 5 دقائق)
+    async function loadVideos() {
+        const box = document.getElementById("home-videos");
+        try {
+            const r = await fetch(`${API_BASE}/api/videos`);
+            const list = await r.json();
+            if (!list.length) { box.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted);">لا توجد فيديوهات منشورة حالياً.<br>اضغط على زر (+) لرفع أول فيديو!</div>`; return; }
+            box.innerHTML = list.map(v => `
+                <div class="video-card" onclick='playVideo(${v.id}, "${v.title}", "${v.video_url}", "${v.creator_name || 'قناة هادفة'}")'>
+                    <div class="video-thumb">▶ اضغط للمشاهدة</div>
+                    <div class="card-info">
+                        <div class="channel-dot">${(v.creator_name||'ق').charAt(0)}</div>
+                        <div>
+                            <div style="font-weight:700;font-size:14px;">${v.title}</div>
+                            <div style="font-size:12px;color:var(--muted);">${v.creator_name||'قناة هادفة'} • ${v.views} مشاهدة</div>
+                        </div>
+                    </div>
+                </div>`).join("");
+        } catch(e){ box.innerHTML = `<div style="text-align:center;padding:30px;color:#ef4444;">تعذر الاتصال بالسيرفر</div>`; }
+    }
+
+    function playVideo(id, title, url, creator) {
+        currentVideoId = id; preRollDone = false; lastAdSec = 0;
         document.getElementById("player-section").style.display = "block";
         document.getElementById("playing-title").innerText = title;
         document.getElementById("playing-creator").innerText = creator;
         videoEl.src = url;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
-        // إظهار إعلان البداية فوراً عند الدقيقة 00:00
+        window.scrollTo({top:0, behavior:'smooth'});
         showAd();
     }
 
-    // 3. مراقبة وقت الفيديو لإظهار إعلان كل 5 دقائق (300 ثانية)
     videoEl.addEventListener("timeupdate", () => {
-        if (!preRollShown) return;
-        const currentSec = Math.floor(videoEl.currentTime);
-        // كل 300 ثانية (5 دقائق)
-        if (currentSec > 0 && currentSec % 300 === 0 && currentSec !== lastAdTime) {
-            lastAdTime = currentSec;
-            showAd();
-        }
+        if (!preRollDone) return;
+        const s = Math.floor(videoEl.currentTime);
+        if (s > 0 && s % 300 === 0 && s !== lastAdSec) { lastAdSec = s; showAd(); }
     });
 
-    // 4. عرض الإعلان مع عدّاد 4 ثوانٍ
     function showAd() {
         videoEl.pause();
-        adOverlay.style.display = "flex";
-        let timeLeft = 4;
-        skipBtn.disabled = true;
-        skipBtn.innerText = `تخطي الإعلان (${timeLeft})`;
-
-        clearInterval(countdownTimer);
-        countdownTimer = setInterval(() => {
-            timeLeft--;
-            if (timeLeft <= 0) {
-                clearInterval(countdownTimer);
-                skipBtn.disabled = false;
-                skipBtn.innerText = "تخطي الإعلان ⏭";
-            } else {
-                skipBtn.innerText = `تخطي الإعلان (${timeLeft})`;
-            }
+        document.getElementById("ad-overlay").style.display = "flex";
+        const btn = document.getElementById("skip-ad-btn");
+        let t = 4; btn.disabled = true; btn.innerText = `تخطي الإعلان (${t})`;
+        clearInterval(adTimer);
+        adTimer = setInterval(() => {
+            t--;
+            if (t <= 0) { clearInterval(adTimer); btn.disabled = false; btn.innerText = "تخطي الإعلان ⏭"; }
+            else btn.innerText = `تخطي الإعلان (${t})`;
         }, 1000);
     }
 
-    // 5. تخطي الإعلان واستكمال الفيديو وتسجيل الظهور في السيرفر
     function skipAd() {
-        adOverlay.style.display = "none";
-        preRollShown = true;
+        document.getElementById("ad-overlay").style.display = "none";
+        preRollDone = true;
         videoEl.play();
-
-        if (currentVideoId) {
-            fetch(`${API_BASE}/api/track-ad`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ video_id: currentVideoId, country: "IQ" })
-            }).catch(() => {});
-        }
+        if (currentVideoId) fetch(`${API_BASE}/api/track-ad`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ video_id: currentVideoId }) }).catch(()=>{});
     }
 
-    function closePlayer() {
-        videoEl.pause();
-        document.getElementById("player-section").style.display = "none";
-    }
-
-    // 6. رفع فيديو جديد
-    async function submitVideo() {
-        const title = document.getElementById("up-title").value.trim();
-        const url = document.getElementById("up-url").value.trim();
-        const agreed = document.getElementById("up-agree").checked;
-
-        if (!title || !url) return alert("يرجى إدخال عنوان ورابط الفيديو.");
-        if (!agreed) return alert("يجب الموافقة على شروط النشر (منع الموسيقى والتبرج).");
-
-        try {
-            const res = await fetch(`${API_BASE}/api/upload`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    telegram_id: currentUser.id,
-                    name: currentUser.name,
-                    title: title,
-                    video_url: url
-                })
-            });
-            const data = await res.json();
-            alert(data.message);
-            closeUploadModal();
-        } catch (e) {
-            alert("حدث خطأ أثناء الإرسال، تأكد من اتصال السيرفر.");
-        }
-    }
-
-    // 7. تحميل لوحة الأرباح وإحصائيات الفيديوهات
-    async function loadCreatorStats() {
-        try {
-            const res = await fetch(`${API_BASE}/api/creator-stats/${currentUser.id}`);
-            const data = await res.json();
-            document.getElementById("stat-balance").innerText = `$${data.balance.toFixed(2)}`;
-            document.getElementById("stat-views").innerText = data.total_views;
-            document.getElementById("stat-ads").innerText = data.total_ads;
-
-            const container = document.getElementById("my-videos-list");
-            if (data.videos.length === 0) {
-                container.innerHTML = "لم تقم برفع أي فيديوهات بعد.";
-            } else {
-                container.innerHTML = data.videos.map(v => `
-                    <div class="stat-card" style="text-align:right;margin-bottom:8px;">
-                        <div style="font-weight:700;">${v.title}</div>
-                        <div style="font-size:12px;color:#9ca3af;margin-top:4px;">
-                            الحالة: ${v.status === 'approved' ? '✅ منشور' : '⏳ قيد المراجعة'} | المشاهدات: ${v.views} | الإعلانات: ${v.ad_impressions}
-                        </div>
-                    </div>
-                `).join("");
-            }
-        } catch (e) {}
-    }
-
-    // التنقل بين الصفحات
-    function switchPage(pageId, el) {
-        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-        document.getElementById(`page-${pageId}`).classList.add("active");
-        document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
-        el.classList.add("active");
-    }
-
-    function openUploadModal() { document.getElementById("upload-modal").classList.add("show"); }
-    function closeUploadModal() { document.getElementById("upload-modal").classList.remove("show"); }
-
+    function closePlayer() { videoEl.pause(); document.getElementById("player-section").style.display = "none"; }
     loadVideos();
 </script>
 </body>
