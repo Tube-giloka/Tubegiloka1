@@ -6,7 +6,7 @@
   <title>تيوب جيلوكا | Tube Giloka</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #ffffff; color: #0f0f0f; padding-bottom: 72px; overflow-x: hidden; }
+    body { background: #ffffff; color: #0f0f0f; padding-bottom: 74px; overflow-x: hidden; }
 
     header { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid #e5e5e5; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
     .logo { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 6px; }
@@ -30,18 +30,18 @@
     #watch-view.open { display: block; }
     .player-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; user-select: none; }
     video#main-video { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .seek-zone { position: absolute; top: 0; bottom: 44px; width: 32%; z-index: 12; display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+    .seek-zone { position: absolute; top: 42px; bottom: 44px; width: 28%; z-index: 12; display: flex; align-items: center; justify-content: center; }
     .seek-zone.right { right: 0; }
     .seek-zone.left { left: 0; }
-    .seek-badge { background: rgba(0,0,0,0.65); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; opacity: 0; transition: opacity .15s; pointer-events: none; }
+    .seek-badge { background: rgba(0,0,0,0.72); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; opacity: 0; transition: opacity .15s; pointer-events: none; }
     .seek-badge.show { opacity: 1; }
-    .player-hud { position: absolute; inset: 0; z-index: 15; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 8px 10px; background: linear-gradient(to bottom, rgba(0,0,0,.45), transparent 35%, transparent 70%, rgba(0,0,0,.55)); }
-    .hud-row { display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-    .hud-btn { pointer-events: auto; background: rgba(0,0,0,.55); color: #fff; border: none; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .player-hud { position: absolute; top: 0; left: 0; right: 0; z-index: 16; display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: linear-gradient(to bottom, rgba(0,0,0,.55), transparent); pointer-events: none; }
+    .hud-btn { pointer-events: auto; background: rgba(0,0,0,.65); color: #fff; border: none; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
     #ad-layer { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.94); z-index: 25; flex-direction: column; align-items: center; justify-content: center; color: #fff; padding: 14px; text-align: center; }
     #ad-banner { width: 320px; max-width: 100%; height: 52px; border: 1px dashed #666; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #ddd; font-size: 12px; margin: 8px 0; }
     #skip-ad { position: absolute; bottom: 10px; left: 10px; background: rgba(255,255,255,0.2); color: #fff; border: 1px solid #fff; border-radius: 6px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+    #skip-ad:disabled { opacity: 0.55; }
 
     .watch-meta { padding: 12px; border-bottom: 1px solid #ececec; }
     .watch-title { font-size: 16px; font-weight: 800; line-height: 1.4; }
@@ -54,24 +54,20 @@
     .pill-btn { background: #f2f2f2; color: #0f0f0f; border: none; border-radius: 20px; padding: 8px 14px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .pill-btn.active { background: #0f0f0f; color: #fff; }
 
-    /* إشعار الحفظ أسفل الفيديو */
     .toast-inline { display: none; margin: 8px 12px 0; padding: 10px 12px; border-radius: 10px; background: #0f0f0f; color: #fff; font-size: 12px; font-weight: 700; }
     .toast-inline.show { display: block; }
 
-    /* خانة التعليقات المستطيلة */
     .comments-box { margin: 10px 12px; background: #f2f2f2; border-radius: 12px; padding: 12px; cursor: pointer; }
     .comments-box-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; }
     .comments-box-preview { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
     .c-dot { width: 24px; height: 24px; border-radius: 50%; background: #10b981; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
 
-    /* الفيديوهات المقترحة تحت المشغل */
     .feed-card { border-bottom: 1px solid #ececec; padding-bottom: 12px; margin-bottom: 12px; cursor: pointer; }
     .feed-thumb { width: 100%; aspect-ratio: 16/9; background: #141414; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
     .feed-info { display: flex; gap: 10px; padding: 10px 12px 0; }
     .feed-title { font-size: 14px; font-weight: 700; }
     .feed-meta { font-size: 12px; color: #606060; margin-top: 2px; }
 
-    /* القوائم السفلية (الإعدادات / الجودة / الحفظ / التعليقات) */
     .sheet { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.55); align-items: flex-end; justify-content: center; }
     .sheet.open { display: flex; }
     .sheet-panel { width: 100%; max-width: 520px; max-height: 78vh; background: #fff; color: #0f0f0f; border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -84,15 +80,14 @@
     .btn { background: #0f0f0f; color: #fff; border: none; border-radius: 20px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn.light { background: #f2f2f2; color: #0f0f0f; }
     .btn.green { background: #10b981; color: #fff; }
-    input[type="text"], input[type="email"] { width: 100%; padding: 10px 12px; border: 1px solid #d9d9d9; border-radius: 12px; font-size: 13px; background: #f7f7f7; color: #0f0f0f; }
+    input[type="text"], input[type="email"], input[type="search"] { width: 100%; padding: 10px 12px; border: 1px solid #d9d9d9; border-radius: 12px; font-size: 13px; background: #f7f7f7; color: #0f0f0f; }
+    .search-box input { border: none; background: transparent; padding: 6px; }
 
-    /* الشريط السفلي */
     nav { position: fixed; left: 0; right: 0; bottom: 0; height: 60px; background: #fff; border-top: 1px solid #e5e5e5; display: flex; justify-content: space-around; align-items: center; z-index: 60; }
     nav button { background: none; border: none; font-size: 11px; color: #606060; padding: 6px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     nav button.active { color: #0f0f0f; font-weight: 700; }
     .plus { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #0f0f0f; color: #0f0f0f; font-size: 24px; line-height: 1; padding: 0; justify-content: center; }
 
-    /* الكاميرا والاستديو */
     #create-box { display: none; position: fixed; inset: 0; z-index: 90; background: #000; color: #fff; flex-direction: column; }
     #create-box.open { display: flex; }
     .cam-body { flex: 1; position: relative; background: #111; display: flex; align-items: center; justify-content: center; }
@@ -106,34 +101,28 @@
   <header>
     <div class="logo"><span>▶</span> تيوب جيلوكا</div>
     <div class="hdr-right">
-      <button type="button" class="icon-btn" data-act="focus-search">🔍</button>
-      <button type="button" class="icon-btn" data-act="notif">🔔</button>
-      <button type="button" class="avatar-dot" id="hdr-avatar" data-tab="you">ز</button>
+      <button type="button" class="icon-btn" onclick="focusSearch()">🔍</button>
+      <button type="button" class="icon-btn" onclick="showToast('لا توجد إشعارات جديدة')">🔔</button>
+      <button type="button" class="avatar-dot" id="hdr-avatar" onclick="showTab('you')">ز</button>
     </div>
   </header>
 
-  <!-- صفحة المشاهدة -->
   <section id="watch-view">
     <div class="player-wrap" id="player-wrap">
       <video id="main-video" controls playsinline></video>
-      <div class="seek-zone right" id="seek-right"><span class="seek-badge" id="badge-right">+10s</span></div>
-      <div class="seek-zone left" id="seek-left"><span class="seek-badge" id="badge-left">-10s</span></div>
+      <div class="seek-zone right" id="seek-right" onclick="handleSeekTap(10)"><span class="seek-badge" id="badge-right">+10s</span></div>
+      <div class="seek-zone left" id="seek-left" onclick="handleSeekTap(-10)"><span class="seek-badge" id="badge-left">-10s</span></div>
       <div class="player-hud">
-        <div class="hud-row">
-          <button type="button" class="hud-btn" data-act="close-watch">⌄ تصغير</button>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="hud-btn" data-act="open-settings">⚙</button>
-          </div>
-        </div>
-        <div class="hud-row">
+        <button type="button" class="hud-btn" onclick="closeWatch()">⌄ تصغير</button>
+        <div style="display:flex;gap:6px;">
           <span class="hud-btn" id="hud-quality">360p</span>
-          <button type="button" class="hud-btn" data-act="fullscreen">⛶</button>
+          <button type="button" class="hud-btn" onclick="openSettings()">⚙</button>
         </div>
       </div>
       <div id="ad-layer">
         <div style="font-size:12px;color:#fbbf24;font-weight:700;">إعلان • تيوب جيلوكا</div>
         <div id="ad-banner">مساحة الإعلان (Adsterra / IMA)</div>
-        <button type="button" id="skip-ad" disabled data-act="skip-ad">تخطي الإعلان (4)</button>
+        <button type="button" id="skip-ad" disabled onclick="skipAd()">تخطي الإعلان (4)</button>
       </div>
     </div>
 
@@ -148,22 +137,22 @@
             <div style="font-size:11px;color:#606060;" id="w-subs">0 مشترك</div>
           </div>
         </div>
-        <button type="button" class="btn" id="btn-sub" data-act="sub">اشتراك</button>
+        <button type="button" class="btn" id="btn-sub" onclick="toggleSub()">اشتراك</button>
       </div>
     </div>
 
     <div class="actions-strip">
-      <button type="button" class="pill-btn" id="btn-like" data-act="like">👍 إعجاب <span id="like-num">0</span></button>
-      <button type="button" class="pill-btn" data-act="share">↪ مشاركة</button>
-      <button type="button" class="pill-btn" data-act="ask">✦ اسأل</button>
-      <button type="button" class="pill-btn" data-act="download">↓ تنزيل</button>
-      <button type="button" class="pill-btn" id="btn-save" data-act="open-save">🔖 حفظ</button>
-      <button type="button" class="pill-btn" data-act="report">⚑ إبلاغ</button>
+      <button type="button" class="pill-btn" onclick="toggleLike()">👍 إعجاب <span id="like-num">0</span></button>
+      <button type="button" class="pill-btn" onclick="showToast('تم نسخ رابط الفيديو')">↪ مشاركة</button>
+      <button type="button" class="pill-btn" onclick="showToast('اسأل عن محتوى الفيديو قريباً')">✦ اسأل</button>
+      <button type="button" class="pill-btn" onclick="showToast('تمت إضافة الفيديو للتنزيل')">↓ تنزيل</button>
+      <button type="button" class="pill-btn" onclick="openSaveSheet()">🔖 حفظ</button>
+      <button type="button" class="pill-btn" onclick="showToast('تم إرسال البلاغ للمراجعة')">⚑ إبلاغ</button>
     </div>
 
     <div class="toast-inline" id="save-toast"></div>
 
-    <div class="comments-box" data-act="open-comments">
+    <div class="comments-box" onclick="openComments()">
       <div class="comments-box-head"><span>التعليقات</span><span id="c-count">0</span></div>
       <div class="comments-box-preview">
         <span class="c-dot" id="c-preview-avatar">ز</span>
@@ -175,13 +164,12 @@
     <div id="related-videos"></div>
   </section>
 
-  <!-- الرئيسية -->
   <main id="tab-home" class="page active">
     <div class="welcome-hero">
       <div class="hero-play">▶</div>
       <div class="search-box">
-        <input id="search-input" type="search" placeholder="بحث في تيوب جيلوكا" />
-        <button type="button" class="icon-btn" data-act="run-search">🔍</button>
+        <input id="search-input" type="search" placeholder="بحث في تيوب جيلوكا" oninput="renderFeeds(this.value)" />
+        <button type="button" class="icon-btn" onclick="renderFeeds(document.getElementById('search-input').value)">🔍</button>
       </div>
     </div>
     <div class="empty-card" id="empty-state">
@@ -191,50 +179,55 @@
     <div id="home-videos"></div>
   </main>
 
-  <main id="tab-shorts" class="page"><div class="empty-card"><h3>⚡ Shorts</h3><p>مقاطع قصيرة هادفة وخالية من الموسيقى والتبرج.</p></div><div id="shorts-videos"></div></main>
-  <main id="tab-subs" class="page"><div class="empty-card"><h3>📺 الاشتراكات</h3><p id="subs-empty-msg">سجّل دخولك بحساب Google عند الاشتراك أو الإعجاب أو التعليق.</p></div><div id="playlists-view"></div></main>
+  <main id="tab-shorts" class="page">
+    <div class="empty-card"><h3>⚡ Shorts</h3><p>مقاطع قصيرة هادفة وخالية من الموسيقى والتبرج.</p></div>
+    <div id="shorts-videos"></div>
+  </main>
+
+  <main id="tab-subs" class="page">
+    <div class="empty-card"><h3>📺 الاشتراكات</h3><p id="subs-empty-msg">سجّل دخولك بحساب Google عند الاشتراك أو الإعجاب أو التعليق.</p></div>
+    <div id="playlists-view"></div>
+  </main>
+
   <main id="tab-you" class="page">
     <div class="empty-card">
       <h3 id="you-name">زائر</h3>
       <p id="you-handle">@guest • 70% أرباح لصناع المحتوى</p>
-      <div style="margin-top:10px;"><button type="button" class="btn" data-act="open-auth">متابعة بحساب Google</button></div>
+      <div style="margin-top:10px;"><button type="button" class="btn" onclick="openSheet('sheet-auth')">متابعة بحساب Google</button></div>
     </div>
   </main>
 
-  <!-- قائمة الإعدادات -->
   <div class="sheet" id="sheet-settings">
     <div class="sheet-panel">
-      <div class="sheet-top"><span>إعدادات الفيديو</span><button type="button" class="icon-btn" data-close="sheet-settings">✕</button></div>
+      <div class="sheet-top"><span>إعدادات الفيديو</span><button type="button" class="icon-btn" onclick="closeSheet('sheet-settings')">✕</button></div>
       <div class="sheet-body">
-        <div class="sheet-row" data-act="open-quality"><span>الجودة</span><span class="sub" id="set-quality-lbl">الجودة التلقائية (360p) ›</span></div>
-        <div class="sheet-row" data-act="cycle-speed"><span>سرعة التشغيل</span><span class="sub" id="set-speed-lbl">1x ›</span></div>
-        <div class="sheet-row" data-act="toggle-cc"><span>الترجمة</span><span class="sub" id="set-cc-lbl">إيقاف ›</span></div>
-        <div class="sheet-row" data-act="toggle-loop"><span>تكرار الفيديو</span><span class="sub" id="set-loop-lbl">إيقاف</span></div>
-        <div class="sheet-row" data-act="toggle-lock"><span>شاشة القفل</span><span class="sub" id="set-lock-lbl">إيقاف</span></div>
-        <div class="sheet-row" data-act="cycle-timer"><span>مؤقت إيقاف التشغيل</span><span class="sub" id="set-timer-lbl">إيقاف ›</span></div>
+        <div class="sheet-row" onclick="openQuality()"><span>الجودة</span><span class="sub" id="set-quality-lbl">الجودة التلقائية (360p) ›</span></div>
+        <div class="sheet-row" onclick="cycleSpeed()"><span>سرعة التشغيل</span><span class="sub" id="set-speed-lbl">1x ›</span></div>
+        <div class="sheet-row" onclick="toggleCC()"><span>الترجمة</span><span class="sub" id="set-cc-lbl">إيقاف ›</span></div>
+        <div class="sheet-row" onclick="toggleLoop()"><span>تكرار الفيديو</span><span class="sub" id="set-loop-lbl">إيقاف</span></div>
+        <div class="sheet-row" onclick="toggleLock()"><span>شاشة القفل</span><span class="sub" id="set-lock-lbl">إيقاف</span></div>
+        <div class="sheet-row" onclick="cycleTimer()"><span>مؤقت إيقاف التشغيل</span><span class="sub" id="set-timer-lbl">إيقاف ›</span></div>
       </div>
     </div>
   </div>
 
-  <!-- قائمة الجودة -->
   <div class="sheet" id="sheet-quality">
     <div class="sheet-panel">
-      <div class="sheet-top"><span id="q-current-hdr">جودة الفيديو الحالي • 360p</span><button type="button" class="icon-btn" data-close="sheet-quality">✕</button></div>
+      <div class="sheet-top"><span id="q-current-hdr">جودة الفيديو الحالي • 360p</span><button type="button" class="icon-btn" onclick="closeSheet('sheet-quality')">✕</button></div>
       <div class="sheet-body" id="quality-list"></div>
       <div class="sheet-footer" style="font-size:11px;color:#606060;">ينطبق هذا الخيار على الفيديو الحالي فقط.</div>
     </div>
   </div>
 
-  <!-- قائمة الحفظ في قوائم التشغيل -->
   <div class="sheet" id="sheet-save">
     <div class="sheet-panel">
-      <div class="sheet-top"><span>حفظ في قائمة التشغيل</span><button type="button" class="icon-btn" data-close="sheet-save">✕</button></div>
+      <div class="sheet-top"><span>حفظ في قائمة التشغيل</span><button type="button" class="icon-btn" onclick="closeSheet('sheet-save')">✕</button></div>
       <div class="sheet-body">
-        <div id="create-playlist-box" style="margin-bottom:12px;">
+        <div style="margin-bottom:12px;">
           <input type="text" id="playlist-name-inp" placeholder="اكتب اسم قائمة التشغيل" />
           <div style="margin-top:8px;display:flex;gap:8px;">
-            <button type="button" class="btn green" style="flex:1;" data-act="create-and-save-playlist">حفظ</button>
-            <button type="button" class="btn light" data-close="sheet-save">إلغاء</button>
+            <button type="button" class="btn green" style="flex:1;" onclick="createAndSavePlaylist()">حفظ</button>
+            <button type="button" class="btn light" onclick="closeSheet('sheet-save')">إلغاء</button>
           </div>
         </div>
         <div id="playlists-list"></div>
@@ -242,79 +235,72 @@
     </div>
   </div>
 
-  <!-- درج التعليقات -->
   <div class="sheet" id="sheet-comments">
     <div class="sheet-panel">
       <div class="sheet-top">
         <span>التعليقات</span>
         <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" class="pill-btn active" id="sort-top" data-act="sort-top">الأهم</button>
-          <button type="button" class="pill-btn" id="sort-new" data-act="sort-new">أحدث التعليقات</button>
-          <button type="button" class="icon-btn" data-close="sheet-comments">✕</button>
+          <button type="button" class="pill-btn active" id="sort-top" onclick="setCommentSort('top')">الأهم</button>
+          <button type="button" class="pill-btn" id="sort-new" onclick="setCommentSort('new')">أحدث التعليقات</button>
+          <button type="button" class="icon-btn" onclick="closeSheet('sheet-comments')">✕</button>
         </div>
       </div>
       <div class="sheet-body" id="comments-list"></div>
       <div class="sheet-footer">
         <input type="text" id="comment-inp" placeholder="كتابة تعليق..." />
-        <button type="button" class="btn green" data-act="send-comment">إرسال</button>
+        <button type="button" class="btn green" onclick="sendComment()">إرسال</button>
       </div>
     </div>
   </div>
 
-  <!-- تسجيل الدخول -->
   <div class="sheet" id="sheet-auth">
     <div class="sheet-panel">
-      <div class="sheet-top"><span>المتابعة بحساب Google</span><button type="button" class="icon-btn" data-close="sheet-auth">✕</button></div>
+      <div class="sheet-top"><span>المتابعة بحساب Google</span><button type="button" class="icon-btn" onclick="closeSheet('sheet-auth')">✕</button></div>
       <div class="sheet-body">
         <input type="text" id="auth-name" placeholder="الاسم الكامل" style="margin-bottom:8px;" />
         <input type="email" id="auth-email" placeholder="البريد الإلكتروني (example@gmail.com)" />
-        <div style="margin-top:10px;"><button type="button" class="btn green" style="width:100%;" data-act="save-auth">متابعة بحسابي</button></div>
+        <div style="margin-top:10px;"><button type="button" class="btn green" style="width:100%;" onclick="saveAuth()">متابعة بحسابي</button></div>
       </div>
     </div>
   </div>
 
-  <!-- الكاميرا والاستديو -->
   <div id="create-box">
     <div class="sheet-top" style="background:#000;color:#fff;border-color:#222;">
-      <button type="button" class="btn light" data-act="close-create">إغلاق ✕</button>
+      <button type="button" class="btn light" onclick="closeCreate()">إغلاق ✕</button>
       <span>كاميرا تيوب جيلوكا</span>
     </div>
     <div class="cam-body">
       <video id="cam" autoplay playsinline muted></video>
       <div class="cam-bar">
         <label class="studio-btn" for="file-pick"><span>🖼️</span><span>الاستديو</span></label>
-        <input id="file-pick" type="file" accept="video/*,image/*" style="display:none" />
-        <button type="button" class="rec-btn" data-act="rec"></button>
+        <input id="file-pick" type="file" accept="video/*,image/*" style="display:none" onchange="pickFile(this)" />
+        <button type="button" class="rec-btn" onclick="showToast('تم بدء التصوير التجريبي')"></button>
         <div style="width:64px;"></div>
       </div>
     </div>
   </div>
 
   <nav>
-    <button type="button" class="active" data-tab="home"><span>🏠</span><span>الصفحة الرئيسية</span></button>
-    <button type="button" data-tab="shorts"><span>⚡</span><span>Shorts</span></button>
-    <button type="button" class="plus" data-act="open-create">+</button>
-    <button type="button" data-tab="subs"><span>📺</span><span>الاشتراكات</span></button>
-    <button type="button" data-tab="you"><span>👤</span><span>أنت</span></button>
+    <button type="button" id="n-home" class="active" onclick="showTab('home')"><span>🏠</span><span>الصفحة الرئيسية</span></button>
+    <button type="button" id="n-shorts" onclick="showTab('shorts')"><span>⚡</span><span>Shorts</span></button>
+    <button type="button" class="plus" onclick="openCreate()">+</button>
+    <button type="button" id="n-subs" onclick="showTab('subs')"><span>📺</span><span>الاشتراكات</span></button>
+    <button type="button" id="n-you" onclick="showTab('you')"><span>👤</span><span>أنت</span></button>
   </nav>
 
   <script>
-    (function () {
-      var API_BASE = "https://tubegiloka1.pythonanywhere.com";
-      var QUALITIES = ["1080p60", "720p60", "480p", "360p", "240p", "144p"];
-      var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-      var TIMERS = [0, 15, 30, 60];
+    var API_BASE = "https://tubegiloka1.pythonanywhere.com";
+    var QUALITIES = ["1080p60", "720p60", "480p", "360p", "240p", "144p"];
+    var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+    var TIMERS = [0, 15, 30, 60];
 
-      var state = {
-        user: { loggedIn: false, name: "زائر", handle: "@guest" },
-        videos: [
-          { id: "v1", title: "خطة الدخان قلبت دبكة بنص الفايت! Counter Strike 2", creator_name: "maherco gaming", views: "1.6 ألف مشاهدة", type: "video", url: "" },
-          { id: "v2", title: "مراجعة سريعة لأفضل إعدادات اللعب والصوت", creator_name: "قناة تقنية", views: "4.2 ألف مشاهدة", type: "video", url: "" },
-          { id: "v3", title: "مقتطف قصير في 30 ثانية", creator_name: "مقتطفات", views: "900 مشاهدة", type: "short", url: "" }
-        ],
-        activeVideo: null,
-        quality: "360p",
-        speed: 1,
-        loop: false,
-        locked: false,
-        cc: fa
+    var videos = [
+      { id: "v1", title: "خطة الدخان قلبت دبكة بنص الفايت! Counter Strike 2", creator_name: "maherco gaming", views: "1.6 ألف مشاهدة", type: "video", url: "" },
+      { id: "v2", title: "مراجعة سريعة لأفضل إعدادات اللعب والصوت", creator_name: "قناة تقنية", views: "4.2 ألف مشاهدة", type: "video", url: "" },
+      { id: "v3", title: "مقتطف قصير في 30 ثانية", creator_name: "مقتطفات", views: "900 مشاهدة", type: "short", url: "" }
+    ];
+    var activeVideo = videos[0];
+    var user = { loggedIn: false, name: "زائر", handle: "@guest" };
+    var quality = "360p", speedIdx = 2, loopOn = false, lockOn = false, ccOn = false, sleepIdx = 0, sleepTimer = null;
+    var playlists = {}, commentsMap = {}, commentSort = "top", likesMap = {}, subsMap = {};
+    var adTimer = null, preRollDone = 
