@@ -8,7 +8,6 @@
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* الثيم الأبيض المطابق ليوتيوب */
         :root {
             --bg: #ffffff;
             --card: #f9f9f9;
@@ -21,7 +20,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg); color: var(--text); padding-bottom: 72px; overflow-x: hidden; }
 
-        /* الهيدر العلوي */
         header {
             display: flex; align-items: center; justify-content: space-between;
             padding: 10px 14px; background: var(--bg); border-bottom: 1px solid var(--border);
@@ -38,7 +36,6 @@
         .page { display: none; min-height: calc(100vh - 130px); background: var(--bg); }
         .page.active { display: block; }
 
-        /* مشغل الفيديو والإعلان */
         #player-section { display: none; background: #000; position: sticky; top: 51px; z-index: 50; }
         .video-wrapper { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
         video { width: 100%; height: 100%; object-fit: contain; }
@@ -53,7 +50,6 @@
         }
         #skip-ad-btn:disabled { opacity: 0.6; }
 
-        /* بطاقات الفيديوهات */
         .video-card { margin-bottom: 14px; background: var(--bg); border-bottom: 1px solid var(--border); cursor: pointer; }
         .video-thumb { width: 100%; aspect-ratio: 16/9; background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
         .card-info { display: flex; gap: 10px; padding: 10px 12px; }
@@ -74,7 +70,6 @@
         .list-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 14px; }
         .list-section { padding: 12px 16px 4px; font-size: 12px; color: var(--muted); font-weight: 700; }
 
-        /* شاشة الكاميرا وزر الاستديو (عند الضغط على +) */
         .fullscreen-modal { display: none; position: fixed; inset: 0; background: #000; color: #fff; z-index: 200; flex-direction: column; }
         .fullscreen-modal.show { display: flex; }
         .camera-area { position: relative; flex: 1; background: #111; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -96,13 +91,12 @@
         .c-tab { padding: 6px 14px; border-radius: 20px; color: #aaa; font-size: 13px; cursor: pointer; border: none; background: transparent; }
         .c-tab.active { background: #fff; color: #000; font-weight: 700; }
 
-        /* الشريط السفلي (5 أقسام مثل يوتيوب) */
         nav {
             position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
             background: var(--bg); border-top: 1px solid var(--border);
             display: flex; align-items: center; justify-content: space-around; z-index: 150;
         }
-        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--muted); cursor: pointer; gap: 2px; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--muted); cursor: pointer; gap: 2px; padding: 4px 10px; }
         .nav-item.active { color: var(--text); font-weight: 700; }
         .nav-plus {
             width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--text);
@@ -120,13 +114,12 @@
 <header>
     <div class="logo"><span>▶</span> تيوب جيلوكا</div>
     <div class="header-icons">
-        <span onclick="alert('البحث')">🔍</span>
-        <span onclick="alert('الإشعارات')">🔔</span>
-        <div class="avatar-btn" id="header-avatar" onclick="switchPage('you')">؟</div>
+        <span onclick="alert('البحث قيد التطوير')">🔍</span>
+        <span onclick="alert('لا توجد إشعارات جديدة')">🔔</span>
+        <div class="avatar-btn" id="header-avatar" onclick="switchPage('you', document.getElementById('nav-you'))">؟</div>
     </div>
 </header>
 
-<!-- مشغل الفيديو + الإعلان -->
 <div id="player-section">
     <div class="video-wrapper">
         <video id="main-video" controls playsinline></video>
@@ -144,32 +137,28 @@
         </div>
     </div>
     <div class="action-row">
-        <button class="pill-btn primary" onclick="requireLogin(() => alert('تم الاشتراك في القناة!'))">اشتراك</button>
-        <button class="pill-btn" onclick="requireLogin(() => alert('تم الإعجاب!'))">👍 إعجاب</button>
-        <button class="pill-btn" onclick="requireLogin(() => alert('أضف تعليقك'))">💬 تعليق</button>
+        <button class="pill-btn primary" onclick="requireLogin(function(){ alert('تم الاشتراك في القناة!'); })">اشتراك</button>
+        <button class="pill-btn" onclick="requireLogin(function(){ alert('تم الإعجاب!'); })">👍 إعجاب</button>
+        <button class="pill-btn" onclick="requireLogin(function(){ alert('أضف تعليقك'); })">💬 تعليق</button>
         <button class="pill-btn" onclick="alert('تم نسخ الرابط')">↗ مشاركة</button>
     </div>
 </div>
 
-<!-- 1. الرئيسية -->
 <div id="page-home" class="page active">
-    <div id="home-videos">جاري التحميل...</div>
+    <div id="home-videos" style="padding:40px 20px; text-align:center; color:var(--muted);">جاري التحميل...</div>
 </div>
 
-<!-- 2. Shorts -->
 <div id="page-shorts" class="page" style="text-align:center; padding:40px 20px;">
     <h3>⚡ فيديوهات Shorts</h3>
     <p style="font-size:13px; color:var(--muted); margin-top:8px;">مقاطع قصيرة هادفة وخالية من الموسيقى والأغاني.</p>
 </div>
 
-<!-- 3. الاشتراكات -->
 <div id="page-subs" class="page" style="padding:20px; text-align:center;">
     <h3>📺 الاشتراكات</h3>
     <p style="font-size:13px; color:var(--muted); margin-top:8px;">القنوات التي اشتركت بها ستظهر هنا.</p>
-    <button class="pill-btn primary" style="margin:16px auto;" onclick="requireLogin(() => alert('تم تحديث الاشتراكات'))">تسجيل الدخول</button>
+    <button class="pill-btn primary" style="margin:16px auto;" onclick="requireLogin(function(){ alert('تم تحديث الاشتراكات'); })">تسجيل الدخول</button>
 </div>
 
-<!-- 4. أنت -->
 <div id="page-you" class="page">
     <div style="display:flex; align-items:center; gap:12px; padding:16px;">
         <div class="avatar-btn" style="width:56px;height:56px;font-size:22px;" id="profile-avatar">؟</div>
@@ -189,7 +178,6 @@
     <div style="padding:12px 16px; font-size:13px; color:var(--muted);">لم تشاهد أي فيديوهات بعد.</div>
 </div>
 
-<!-- 5. القناة -->
 <div id="page-channel" class="page">
     <div style="padding:16px; display:flex; align-items:center; gap:14px;">
         <div class="avatar-btn" style="width:68px;height:68px;font-size:26px;" id="ch-avatar">ج</div>
@@ -214,7 +202,6 @@
     </div>
 </div>
 
-<!-- 6. الإحصاءات -->
 <div id="page-stats" class="page">
     <div style="padding:14px 16px; font-size:20px; font-weight:800;">الإحصاءات</div>
     <div style="text-align:center;padding:10px;">
@@ -229,7 +216,6 @@
     </div>
 </div>
 
-<!-- 7. تعديل القناة -->
 <div id="page-edit-channel" class="page" style="padding:16px;">
     <h3 style="margin-bottom:14px;">تعديل القناة</h3>
     <input type="text" id="ed-name" placeholder="الاسم">
@@ -238,7 +224,6 @@
     <button class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;" onclick="saveChannelEdits()">حفظ</button>
 </div>
 
-<!-- 8. الإعدادات -->
 <div id="page-settings" class="page">
     <div class="list-section">الحساب</div>
     <div class="list-item" onclick="openLoginModal()">تبديل الحساب / تسجيل الدخول <span>›</span></div>
@@ -247,7 +232,6 @@
     <div class="list-item">بنود خدمة تيوب جيلوكا <span>›</span></div>
 </div>
 
-<!-- شاشة الكاميرا وزر الاستديو (بدل واجهة العنوان والرابط) -->
 <div id="create-modal" class="fullscreen-modal">
     <div style="display:flex;justify-content:space-between;padding:14px 16px;position:absolute;top:0;left:0;right:0;z-index:10;">
         <span style="font-size:22px;cursor:pointer;" onclick="closeCreateModal()">✕</span>
@@ -257,14 +241,12 @@
     <div class="camera-area" id="camera-view">
         <video id="camera-preview" autoplay playsinline muted></video>
         <div class="camera-controls">
-            <!-- مربع الاستديو الصغير لفتح المعرض (الصور والفيديوهات) -->
             <label class="studio-box" for="gallery-input">
                 <span style="font-size:20px;">🖼️</span>
                 <span>الاستديو</span>
             </label>
             <input type="file" id="gallery-input" accept="video/*,image/*" style="display:none;" onchange="handleFileSelected(event)">
-            
-            <button class="record-btn" onclick="alert('تم بدء التصوير! (يمكنك أيضاً اختيار فيديو جاهز من الاستديو)')"></button>
+            <button class="record-btn" onclick="alert('تم بدء التصوير! (يمكنك أيضاً اختيار فيديو من الاستديو)')"></button>
             <div style="width:58px;"></div>
         </div>
     </div>
@@ -279,7 +261,6 @@
     </div>
 </div>
 
-<!-- نافذة تسجيل الدخول بـ Google -->
 <div id="login-modal" class="modal">
     <div class="modal-box" style="text-align:center;">
         <h3 style="margin-bottom:8px;">سجّل الدخول للمتابعة</h3>
@@ -290,21 +271,23 @@
     </div>
 </div>
 
-<!-- الشريط السفلي -->
 <nav>
     <div class="nav-item active" onclick="switchPage('home', this)"><span>🏠</span><span>الرئيسية</span></div>
     <div class="nav-item" onclick="switchPage('shorts', this)"><span>⚡</span><span>Shorts</span></div>
     <div class="nav-plus" onclick="openCreateModal()">+</div>
     <div class="nav-item" onclick="switchPage('subs', this)"><span>📺</span><span>الاشتراكات</span></div>
-    <div class="nav-item" onclick="switchPage('you', this)"><span>👤</span><span>أنت</span></div>
+    <div class="nav-item" id="nav-you" onclick="switchPage('you', this)"><span>👤</span><span>أنت</span></div>
 </nav>
 
 <script>
-    const API_BASE = "https://tubegiloka1.pythonanywhere.com";
-    let user = { id: "guest", name: "زائر", handle: "@guest", subs: 0, loggedIn: false };
-    let cameraStream = null;
-    let currentVideoId = null, preRollDone = false, lastAdSec = -1, adTimer = null;
-    const videoEl = document.getElementById("main-video");
+    var API_BASE = "https://tubegiloka1.pythonanywhere.com";
+    var user = { id: "guest", name: "زائر", handle: "@guest", subs: 0, loggedIn: false };
+    var cameraStream = null;
+    var currentVideoId = null;
+    var preRollDone = false;
+    var lastAdSec = -1;
+    var adTimer = null;
+    var videoEl = document.getElementById("main-video");
 
     function updateProfileUI() {
         document.getElementById("header-avatar").innerText = user.name.charAt(0);
@@ -317,36 +300,64 @@
     }
 
     function handleGoogleLogin(res) {
-        const p = JSON.parse(atob(res.credential.split('.')[1]));
-        user.id = p.sub; user.name = p.name; user.handle = "@" + p.email.split('@')[0]; user.loggedIn = true;
-        updateProfileUI();
-        document.getElementById("login-modal").classList.remove("show");
+        try {
+            var p = JSON.parse(atob(res.credential.split('.')[1]));
+            user.id = p.sub;
+            user.name = p.name;
+            user.handle = "@" + p.email.split('@')[0];
+            user.loggedIn = true;
+            updateProfileUI();
+            document.getElementById("login-modal").classList.remove("show");
+        } catch(e) {
+            alert("حدث خطأ أثناء قراءة بيانات حساب جوجل");
+        }
     }
 
-    function requireLogin(cb) { if (!user.loggedIn) return openLoginModal(); cb(); }
-    function openLoginModal() { document.getElementById("login-modal").classList.add("show"); }
+    function requireLogin(cb) {
+        if (!user.loggedIn) {
+            openLoginModal();
+            return;
+        }
+        cb();
+    }
+
+    function openLoginModal() {
+        document.getElementById("login-modal").classList.add("show");
+    }
 
     function switchPage(id, el) {
-        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-        document.getElementById(`page-${id}`).classList.add("active");
+        var pages = document.querySelectorAll(".page");
+        for (var i = 0; i < pages.length; i++) {
+            pages[i].classList.remove("active");
+        }
+        var target = document.getElementById("page-" + id);
+        if (target) target.classList.add("active");
+
         if (el) {
-            document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+            var navs = document.querySelectorAll(".nav-item");
+            for (var j = 0; j < navs.length; j++) {
+                navs[j].classList.remove("active");
+            }
             el.classList.add("active");
         }
     }
 
     function openChannelPage() { switchPage('channel'); }
     function openEditChannel() { switchPage('edit-channel'); }
+    function openStatsPage() { switchPage('stats'); }
+
     function saveChannelEdits() {
-        user.name = document.getElementById("ed-name").value || user.name;
-        user.handle = document.getElementById("ed-handle").value || user.handle;
+        var n = document.getElementById("ed-name").value;
+        var h = document.getElementById("ed-handle").value;
+        if (n) user.name = n;
+        if (h) user.handle = h;
         updateProfileUI();
         switchPage('channel');
     }
 
-    async function openStatsPage() { switchPage('stats'); }
-
-    // فتح الكاميرا تلقائياً عند الضغط على (+)
-    async function openCreateModal() {
+    function openCreateModal() {
         document.getElementById("create-modal").classList.add("show");
-        switchCreateTab('video', document.querySelector
+        var firstTab = document.querySelector('.c-tab');
+        switchCreateTab('video', firstTab);
+
+        
