@@ -57,7 +57,7 @@
 
     .watch-meta { padding: 12px; border-bottom: 1px solid #ececec; }
     .ch-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
-    .ch-left { display: flex; align-items: center; gap: 10px; }
+    .ch-left { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .ch-avatar { width: 36px; height: 36px; border-radius: 50%; background: #0f0f0f; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
     .actions-strip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; border-bottom: 1px solid #ececec; }
     .pill-btn { background: #f2f2f2; color: #0f0f0f; border: none; border-radius: 20px; padding: 8px 14px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
@@ -69,7 +69,36 @@
     .comments-box { margin: 10px 12px; background: #f2f2f2; border-radius: 12px; padding: 12px; cursor: pointer; }
     .c-dot { width: 24px; height: 24px; border-radius: 50%; background: #10b981; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
 
-    .sheet { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.55); align-items: flex-end; justify-content: center; }
+    /* تبويب أنت (السجل + قوائم التشغيل) */
+    .you-hdr { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; cursor: pointer; }
+    .you-big-avatar { width: 68px; height: 68px; border-radius: 50%; background: #10b981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; flex-shrink: 0; }
+    .you-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+    .you-sec-hdr { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; }
+    .you-sec-title { font-size: 17px; font-weight: 800; cursor: pointer; }
+    .h-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+    .h-card { min-width: 175px; max-width: 175px; border: 1px solid #ececec; border-radius: 12px; overflow: hidden; background: #fff; flex-shrink: 0; cursor: pointer; }
+    .h-thumb { height: 96px; background: #181818; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; position: relative; }
+    .h-badge { position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,.78); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+    .h-meta { padding: 8px; }
+    .h-title { font-size: 12px; font-weight: 700; line-height: 1.35; max-height: 32px; overflow: hidden; }
+    .h-sub { font-size: 11px; color: #606060; margin-top: 3px; }
+
+    /* صفحة القناة الكاملة */
+    #channel-box { display: none; position: fixed; inset: 0; z-index: 75; background: #ffffff; color: #0f0f0f; overflow-y: auto; padding-bottom: 78px; }
+    #channel-box.open { display: block; }
+    .ch-top-bar { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #ececec; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; z-index: 5; }
+    .ch-hero { display: flex; align-items: center; gap: 14px; padding: 14px; }
+    .ch-hero-avatar { width: 76px; height: 76px; border-radius: 50%; background: #10b981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; flex-shrink: 0; }
+    .ch-actions { display: flex; gap: 8px; padding: 0 14px 12px; }
+    .ch-actions .btn { flex: 1; border-radius: 10px; padding: 10px; font-size: 13px; }
+    .ch-tabs { display: flex; gap: 18px; overflow-x: auto; padding: 0 14px; border-bottom: 1px solid #e5e5e5; }
+    .ch-tab { background: none; border: none; border-bottom: 2.5px solid transparent; padding: 11px 2px; font-size: 14px; font-weight: 700; color: #606060; white-space: nowrap; cursor: pointer; }
+    .ch-tab.active { color: #0f0f0f; border-bottom-color: #0f0f0f; }
+    .ch-body { padding: 16px 14px; }
+    .ch-empty { text-align: center; padding: 26px 14px; }
+    .ch-clap { font-size: 46px; margin-bottom: 10px; }
+
+    .sheet { display: none; position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,0.55); align-items: flex-end; justify-content: center; }
     .sheet.open { display: flex; }
     .sheet-panel { width: 100%; max-width: 520px; max-height: 78vh; background: #fff; color: #0f0f0f; border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden; }
     .sheet-top { padding: 12px 16px; border-bottom: 1px solid #ececec; display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
@@ -79,12 +108,12 @@
     .sheet-footer { padding: 10px 14px; border-top: 1px solid #ececec; display: flex; gap: 8px; background: #fff; }
     .sheet input[type="text"] { width: 100%; padding: 10px 12px; border: 1px solid #d9d9d9; border-radius: 12px; font-size: 13px; background: #f7f7f7; color: #0f0f0f; }
 
-    nav { position: fixed; left: 0; right: 0; bottom: 0; height: 62px; background: #ffffff; border-top: 1px solid #e5e5e5; display: flex; justify-content: space-around; align-items: center; z-index: 60; }
+    nav { position: fixed; left: 0; right: 0; bottom: 0; height: 62px; background: #ffffff; border-top: 1px solid #e5e5e5; display: flex; justify-content: space-around; align-items: center; z-index: 80; }
     nav button { background: none; border: none; font-size: 11px; color: #606060; padding: 6px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     nav button.active { color: #0f0f0f; font-weight: 700; }
     .plus { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #0f0f0f; color: #0f0f0f; font-size: 24px; line-height: 1; padding: 0; justify-content: center; }
 
-    #create-box { display: none; position: fixed; inset: 0; z-index: 90; background: #000000; color: #ffffff; flex-direction: column; }
+    #create-box { display: none; position: fixed; inset: 0; z-index: 95; background: #000000; color: #ffffff; flex-direction: column; }
     #create-box.open { display: flex; }
     .cam-top { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
     .cam-body { flex: 1; position: relative; background: #111; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -93,7 +122,7 @@
     .studio-btn { width: 64px; height: 64px; border-radius: 12px; border: 1.5px solid #fff; background: rgba(255,255,255,0.2); color: #fff; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
     .rec-btn { width: 68px; height: 68px; border-radius: 50%; border: 5px solid #fff; background: #ef4444; cursor: pointer; }
 
-    #auth-modal { display: none; position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,0.55); align-items: center; justify-content: center; padding: 16px; }
+    #auth-modal { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.55); align-items: center; justify-content: center; padding: 16px; }
     #auth-modal.open { display: flex; }
     .modal-card { width: 100%; max-width: 390px; background: #ffffff; color: #0f0f0f; border-radius: 16px; padding: 18px; }
     .modal-card input { width: 100%; padding: 10px; border: 1px solid #d9d9d9; border-radius: 10px; margin-top: 8px; font-size: 13px; }
@@ -134,7 +163,7 @@
       <div id="now-title" style="font-weight:800;font-size:15px;">عنوان الفيديو</div>
       <div style="font-size:12px;color:#606060;margin-top:4px;">1.6 ألف مشاهدة • ... المزيد</div>
       <div class="ch-row">
-        <div class="ch-left">
+        <div class="ch-left" data-act="open-channel" data-channel-mode="creator">
           <div class="ch-avatar" id="now-avatar">ق</div>
           <div>
             <div id="now-creator" style="font-weight:700;font-size:13px;">القناة</div>
@@ -194,15 +223,70 @@
   </main>
 
   <main id="tab-you" class="page">
-    <div class="card">
-      <h3 id="you-name">زائر</h3>
-      <p id="you-handle" style="color:#606060;font-size:13px;margin-top:4px;">@guest • 70% أرباح لصناع المحتوى</p>
+    <div class="you-hdr" data-act="open-channel" data-channel-mode="mine">
+      <div class="you-big-avatar" id="you-avatar">ز</div>
+      <div>
+        <h3 id="you-name" style="font-size:22px;font-weight:800;">زائر</h3>
+        <div id="you-handle" style="font-size:13px;color:#606060;margin-top:2px;">@guest • مشاهدة القناة ›</div>
+      </div>
+    </div>
+
+    <div class="you-chips">
+      <button type="button" class="pill-btn" data-act="open-auth">تبديل الحساب</button>
+      <button type="button" class="pill-btn" data-act="open-auth">G حساب Google</button>
+      <button type="button" class="pill-btn" data-act="toast" data-msg="وضع التصفح المتخفي مفعّل محلياً">🕵 تصفح متخفي</button>
+    </div>
+
+    <div class="you-sec-hdr">
+      <span class="you-sec-title" data-act="open-history-sheet">السجل ›</span>
+      <button type="button" class="btn light" data-act="clear-history">مسح</button>
+    </div>
+    <div class="h-scroll" id="you-history-list"></div>
+
+    <div class="you-sec-hdr">
+      <span class="you-sec-title" data-tab="subs">قوائم التشغيل ›</span>
+      <button type="button" class="btn light" data-act="open-save">+</button>
+    </div>
+    <div class="h-scroll" id="you-playlists-list"></div>
+
+    <div class="card" style="margin-top:14px;">
+      <div style="font-size:12px;color:#606060;">70% أرباح لصناع المحتوى</div>
       <div class="row">
-        <button type="button" class="btn" data-act="open-auth">متابعة بحساب Google</button>
+        <button type="button" class="btn" data-act="open-channel" data-channel-mode="mine">فتح قناتي</button>
         <button type="button" class="btn light" data-act="open-create">الكاميرا / الاستديو</button>
       </div>
     </div>
   </main>
+
+  <!-- صفحة القناة الكاملة -->
+  <section id="channel-box">
+    <div class="ch-top-bar">
+      <button type="button" class="icon-btn" data-act="close-channel">←</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="icon-btn" data-act="focus-search">🔍</button>
+        <button type="button" class="icon-btn" data-act="toast" data-msg="خيارات القناة">⋮</button>
+      </div>
+    </div>
+    <div class="ch-hero">
+      <div class="ch-hero-avatar" id="ch-page-avatar">ج</div>
+      <div>
+        <div id="ch-page-name" style="font-size:22px;font-weight:800;">جلال</div>
+        <div id="ch-page-handle" style="font-size:13px;color:#606060;margin-top:2px;">@galal.99</div>
+        <div id="ch-page-subs" style="font-size:12px;color:#606060;margin-top:2px;">8 مشتركين</div>
+      </div>
+    </div>
+    <div class="ch-actions" id="ch-mine-actions">
+      <button type="button" class="btn light" data-act="edit-channel">✎ تعديل القناة</button>
+      <button type="button" class="btn light" data-act="toast" data-msg="إحصاءات القناة: 70% لصناع المحتوى">📊 الإحصاءات</button>
+    </div>
+    <div class="ch-tabs">
+      <button type="button" class="ch-tab active" data-ch-tab="home">الصفحة الرئيسية</button>
+      <button type="button" class="ch-tab" data-ch-tab="videos">الفيديوهات</button>
+      <button type="button" class="ch-tab" data-ch-tab="playlists">قوائم التشغيل</button>
+      <button type="button" class="ch-tab" data-ch-tab="posts">المنشورات</button>
+    </div>
+    <div class="ch-body" id="ch-tab-content"></div>
+  </section>
 
   <div class="sheet" id="sheet-settings">
     <div class="sheet-panel">
@@ -258,6 +342,27 @@
     </div>
   </div>
 
+  <div class="sheet" id="sheet-history">
+    <div class="sheet-panel">
+      <div class="sheet-top"><span>سجل المشاهدة</span><button type="button" class="icon-btn" data-close="sheet-history">✕</button></div>
+      <div class="sheet-body" id="history-sheet-list"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-edit-channel">
+    <div class="sheet-panel">
+      <div class="sheet-top"><span>تعديل القناة</span><button type="button" class="icon-btn" data-close="sheet-edit-channel">✕</button></div>
+      <div class="sheet-body">
+        <input type="text" id="edit-ch-name" placeholder="اسم القناة" />
+        <input type="text" id="edit-ch-handle" placeholder="المعرّف مثل @galal.99" style="margin-top:8px;" />
+        <div class="row">
+          <button type="button" class="btn green" style="flex:1;" data-act="save-channel">حفظ التعديلات</button>
+          <button type="button" class="btn light" data-close="sheet-edit-channel">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="create-box">
     <div class="cam-top">
       <button type="button" class="btn light" data-act="close-create">إغلاق ✕</button>
@@ -302,14 +407,16 @@
       var TIMERS = [0, 15, 30, 60];
 
       var memStore = {};
-      function readStore(key) {
-        try { return JSON.parse(localStorage.getItem(key) || "null") || memStore[key] || {}; }
-        catch (e) { return memStore[key] || {}; }
+      function readStore(key, fallback) {
+        try { var v = JSON.parse(localStorage.getItem(key) || "null"); return v !== null ? v : (memStore[key] || fallback); }
+        catch (e) { return memStore[key] || fallback; }
       }
       function writeStore(key, val) {
         memStore[key] = val;
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
       }
+
+      var savedProfile = readStore("tg_profile", { name: "جلال", handle: "@galal.99", subs: "8 مشتركين" });
 
       var state = {
         videos: [
@@ -320,7 +427,11 @@
         shown: [],
         active: null,
         loggedIn: false,
-        userName: "زائر",
+        userName: savedProfile.name || "جلال",
+        userHandle: savedProfile.handle || "@galal.99",
+        userSubs: savedProfile.subs || "8 مشتركين",
+        channelMode: "mine",
+        channelTab: "home",
         quality: "360p",
         speedIdx: 2,
         loopOn: false,
@@ -329,8 +440,9 @@
         sleepIdx: 0,
         sleepTimer: null,
         commentSort: "top",
-        playlists: readStore("tg_pl"),
-        comments: readStore("tg_cm"),
+        playlists: readStore("tg_pl", {}),
+        comments: readStore("tg_cm", {}),
+        history: readStore("tg_hist", []),
         adTimer: null,
         preRollDone: false,
         lastAdSec: 0,
@@ -353,16 +465,71 @@
       }
       function toast(msg) {
         var t = document.getElementById("save-toast");
-        if (!t) return;
-        t.textContent = msg;
-        t.classList.add("show");
-        clearTimeout(t._t);
-        t._t = setTimeout(function () { t.classList.remove("show"); }, 3200);
+        if (t && document.getElementById("player-box").classList.contains("open")) {
+          t.textContent = msg;
+          t.classList.add("show");
+          clearTimeout(t._t);
+          t._t = setTimeout(function () { t.classList.remove("show"); }, 3200);
+        } else {
+          alert(msg);
+        }
       }
       function openSheet(id) { var el = document.getElementById(id); if (el) el.classList.add("open"); }
       function closeSheet(id) { var el = document.getElementById(id); if (el) el.classList.remove("open"); }
 
+      function syncProfileUI() {
+        var initial = (state.userName || "ج").charAt(0);
+        document.getElementById("hdr-avatar").textContent = initial;
+        document.getElementById("you-avatar").textContent = initial;
+        document.getElementById("you-name").textContent = state.userName;
+        document.getElementById("you-handle").textContent = state.userHandle + " • مشاهدة القناة ›";
+        writeStore("tg_profile", { name: state.userName, handle: state.userHandle, subs: state.userSubs });
+      }
+
+      function recordHistory(v) {
+        if (!v) return;
+        var next = [{ id: v.id || ("v_" + Date.now()), title: v.title || "فيديو", creator_name: v.creator_name || "قناة", video_type: v.video_type || "video", video_url: v.video_url || "" }];
+        for (var i = 0; i < state.history.length; i++) {
+          if (state.history[i].id !== next[0].id && next.length < 20) next.push(state.history[i]);
+        }
+        state.history = next;
+        writeStore("tg_hist", state.history);
+        renderYouSection();
+      }
+
+      function findVideoById(id) {
+        for (var i = 0; i < state.videos.length; i++) {
+          if (String(state.videos[i].id) === String(id)) return state.videos[i];
+        }
+        return state.videos[0] || null;
+      }
+
+      function renderYouSection() {
+        var hh = "";
+        if (!state.history.length) {
+          hh = '<div class="empty-card" style="min-width:100%;"><h3>لا يوجد سجل مشاهدة بعد</h3><p>شغّل أي فيديو ليظهر هنا.</p></div>';
+        } else {
+          for (var i = 0; i < state.history.length; i++) {
+            var hv = state.history[i];
+            hh += '<div class="h-card" data-play-hist="' + i + '"><div class="h-thumb">▶<span class="h-badge">' + (hv.video_type === "short" ? "Short" : "فيديو") + '</span></div><div class="h-meta"><div class="h-title">' + esc(hv.title) + '</div><div class="h-sub">' + esc(hv.creator_name || "قناة") + '</div></div></div>';
+          }
+        }
+        document.getElementById("you-history-list").innerHTML = hh;
+
+        var names = Object.keys(state.playlists), ph = "";
+        if (!names.length) {
+          ph = '<div class="empty-card" style="min-width:100%;"><h3>لا توجد قوائم تشغيل</h3><p>اضغط + أو «حفظ» داخل المشغل لإنشاء قائمة.</p></div>';
+        } else {
+          for (var j = 0; j < names.length; j++) {
+            var n = names[j], cnt = (state.playlists[n] || []).length;
+            ph += '<div class="h-card" data-tab="subs"><div class="h-thumb">☰<span class="h-badge">' + cnt + '</span></div><div class="h-meta"><div class="h-title">' + esc(n) + '</div><div class="h-sub">خاصة • قائمة تشغيل</div></div></div>';
+          }
+        }
+        document.getElementById("you-playlists-list").innerHTML = ph;
+      }
+
       function openTab(name) {
+        document.getElementById("channel-box").classList.remove("open");
         document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
         document.querySelectorAll("nav button").forEach(function (b) { b.classList.remove("active"); });
         var p = document.getElementById("tab-" + name);
@@ -370,6 +537,50 @@
         if (p) p.classList.add("active");
         if (n) n.classList.add("active");
         if (name === "subs") renderPlaylistsTab();
+        if (name === "you") renderYouSection();
+      }
+
+      function renderChannelTab() {
+        var box = document.getElementById("ch-tab-content");
+        var t = state.channelTab;
+        if (t === "home") {
+          box.innerHTML = '<div class="ch-empty"><div class="ch-clap">🎬</div><h3 style="margin-bottom:6px;">إنشاء المحتوى على أي جهاز</h3><p style="font-size:13px;color:#606060;margin-bottom:14px;">بإمكانك تسجيل المحتوى وتحميله في المنزل أو أثناء التنقل. ستظهر هنا كل الفيديوهات العلنية.</p><button type="button" class="btn" data-act="open-create">إنشاء</button></div>';
+        } else if (t === "videos") {
+          var mine = state.videos.filter(function (v) { return String(v.id || "").indexOf("u_") === 0; });
+          if (!mine.length) { box.innerHTML = '<div class="card">لا توجد فيديوهات مرفوعة بعد.</div>'; return; }
+          var vh = "";
+          for (var i = 0; i < mine.length; i++) {
+            vh += '<div class="video-card"><button type="button" class="video-thumb" data-play-vid-id="' + esc(mine[i].id) + '">▶ تشغيل</button><div class="video-meta"><strong>' + esc(mine[i].title) + '</strong></div></div>';
+          }
+          box.innerHTML = vh;
+        } else if (t === "playlists") {
+          var names = Object.keys(state.playlists);
+          if (!names.length) { box.innerHTML = '<div class="card">لا توجد قوائم تشغيل في القناة.</div>'; return; }
+          var plh = "";
+          for (var j = 0; j < names.length; j++) {
+            plh += '<div class="card"><strong>' + esc(names[j]) + '</strong><div style="font-size:12px;color:#606060;margin-top:4px;">' + (state.playlists[names[j]] || []).length + ' فيديوهات</div></div>';
+          }
+          box.innerHTML = plh;
+        } else {
+          box.innerHTML = '<div class="card">لا توجد منشورات بعد.</div>';
+        }
+      }
+
+      function openChannel(mode) {
+        state.channelMode = mode || "mine";
+        state.channelTab = "home";
+        var isMine = state.channelMode === "mine" || !state.active;
+        var name = isMine ? state.userName : (state.active.creator_name || "قناة");
+        var handle = isMine ? state.userHandle : ("@" + name.replace(/\s+/g, "_").toLowerCase());
+        var subs = isMine ? state.userSubs : "قناة موثقة";
+        document.getElementById("ch-page-avatar").textContent = name.charAt(0);
+        document.getElementById("ch-page-name").textContent = name;
+        document.getElementById("ch-page-handle").textContent = handle;
+        document.getElementById("ch-page-subs").textContent = subs;
+        document.getElementById("ch-mine-actions").style.display = isMine ? "flex" : "none";
+        document.querySelectorAll(".ch-tab").forEach(function (el) { el.classList.toggle("active", el.getAttribute("data-ch-tab") === "home"); });
+        renderChannelTab();
+        document.getElementById("channel-box").classList.add("open");
       }
 
       function renderFeeds(isSearch) {
@@ -405,7 +616,9 @@
 
       function startWatch(v) {
         if (!v) return;
+        document.getElementById("channel-box").classList.remove("open");
         state.active = v; state.preRollDone = false; state.lastAdSec = 0;
+        recordHistory(v);
         document.getElementById("player-box").classList.add("open");
         window.scrollTo(0, 0);
         document.getElementById("now-title").textContent = v.title || "فيديو";
@@ -443,13 +656,15 @@
         if (state.playlists[name].indexOf(id) === -1) state.playlists[name].push(id);
         writeStore("tg_pl", state.playlists);
         closeSheet("sheet-save");
+        renderYouSection();
         toast("تم حفظ الفيديو في قائمة التشغيل " + name);
       }
 
       function renderPlaylistsTab() {
         var names = Object.keys(state.playlists), h = "";
         for (var i = 0; i < names.length; i++) {
-          h += '<div class="card"><strong>' + esc(names[i]) + '</strong><div style="font-size:12px;color:#606060;margin-top:4px;">' + (state.playlists[names[i]] || []).length + ' فيديوهات محفوظة</div></div>';
+          var ids = state.playlists[names[i]] || [];
+          h += '<div class="card"><strong>' + esc(names[i]) + '</strong><div style="font-size:12px;color:#606060;margin-top:4px;">' + ids.length + ' فيديوهات محفوظة</div></div>';
         }
         document.getElementById("playlists-view").innerHTML = h;
       }
@@ -494,6 +709,14 @@
         var closeId = target.getAttribute("data-close");
         if (closeId) { closeSheet(closeId); return; }
 
+        var chTab = target.getAttribute("data-ch-tab");
+        if (chTab) {
+          state.channelTab = chTab;
+          document.querySelectorAll(".ch-tab").forEach(function (el) { el.classList.toggle("active", el.getAttribute("data-ch-tab") === chTab); });
+          renderChannelTab();
+          return;
+        }
+
         var tab = target.getAttribute("data-tab");
         if (tab) { openTab(tab); return; }
 
@@ -502,6 +725,12 @@
 
         var playA = target.getAttribute("data-play-all");
         if (playA !== null) { startWatch(state.videos[Number(playA)]); return; }
+
+        var playH = target.getAttribute("data-play-hist");
+        if (playH !== null) { startWatch(state.history[Number(playH)]); return; }
+
+        var playVidId = target.getAttribute("data-play-vid-id");
+        if (playVidId) { startWatch(findVideoById(playVidId)); return; }
 
         var q = target.getAttribute("data-q");
         if (q) { state.quality = q; updateSettingsUI(); closeSheet("sheet-quality"); toast("تم تغيير الجودة إلى " + q); return; }
@@ -525,7 +754,7 @@
         var act = target.getAttribute("data-act");
         if (!act) return;
 
-        if (act === "focus-search") { openTab("home"); document.getElementById("search-input").focus(); }
+        if (act === "focus-search") { document.getElementById("channel-box").classList.remove("open"); openTab("home"); document.getElementById("search-input").focus(); }
         else if (act === "run-search") {
           var qv = (document.getElementById("search-input").value || "").trim().toLowerCase();
           state.shown = qv ? state.videos.filter(function (v) { return String(v.title).toLowerCase().indexOf(qv) !== -1 || String(v.creator_name).toLowerCase().indexOf(qv) !== -1; }) : state.videos.slice();
@@ -546,13 +775,34 @@
         else if (act === "close-auth") { closeSheet("auth-modal"); }
         else if (act === "save-auth") {
           var n = (document.getElementById("auth-name").value || "").trim(), e = (document.getElementById("auth-email").value || "").trim();
-          if (!n || !e) { toast("أدخل الاسم والبريد الإلكتروني"); return; }
-          state.loggedIn = true; state.userName = n;
-          document.getElementById("you-name").textContent = n;
-          document.getElementById("you-handle").textContent = "@" + e.split("@")[0] + " • حساب متصل";
-          document.getElementById("hdr-avatar").textContent = n.charAt(0);
-          closeSheet("auth-modal");
+          if (!n || !e) { alert("أدخل الاسم والبريد الإلكتروني"); return; }
+          state.loggedIn = true; state.userName = n; state.userHandle = "@" + e.split("@")[0];
+          syncProfileUI(); closeSheet("auth-modal");
         }
+        else if (act === "open-channel") { openChannel(target.getAttribute("data-channel-mode") || "mine"); }
+        else if (act === "close-channel") { document.getElementById("channel-box").classList.remove("open"); }
+        else if (act === "edit-channel") {
+          document.getElementById("edit-ch-name").value = state.userName;
+          document.getElementById("edit-ch-handle").value = state.userHandle;
+          openSheet("sheet-edit-channel");
+        }
+        else if (act === "save-channel") {
+          var cn = (document.getElementById("edit-ch-name").value || "").trim();
+          var ch = (document.getElementById("edit-ch-handle").value || "").trim();
+          if (cn) state.userName = cn;
+          if (ch) state.userHandle = ch.charAt(0) === "@" ? ch : ("@" + ch);
+          syncProfileUI(); closeSheet("sheet-edit-channel"); openChannel("mine");
+        }
+        else if (act === "open-history-sheet") {
+          var hh = "";
+          if (!state.history.length) hh = '<div class="empty-card"><p>السجل فارغ.</p></div>';
+          for (var i = 0; i < state.history.length; i++) {
+            hh += '<div class="sheet-row" data-play-hist="' + i + '"><div><strong>' + esc(state.history[i].title) + '</strong><div class="sub">' + esc(state.history[i].creator_name || "قناة") + '</div></div><span>▶</span></div>';
+          }
+          document.getElementById("history-sheet-list").innerHTML = hh;
+          openSheet("sheet-history");
+        }
+        else if (act === "clear-history") { state.history = []; writeStore("tg_hist", []); renderYouSection(); }
         else if (act === "open-save") {
           var names = Object.keys(state.playlists), h = "";
           for (var i = 0; i < names.length; i++) h += '<div class="sheet-row" data-pl="' + esc(names[i]) + '"><span>' + esc(names[i]) + '</span><span class="sub">حفظ هنا</span></div>';
@@ -562,7 +812,7 @@
         }
         else if (act === "create-playlist") {
           var pn = (document.getElementById("playlist-name-inp").value || "").trim();
-          if (!pn) { toast("اكتب اسم قائمة التشغيل أولاً"); return; }
+          if (!pn) { alert("اكتب اسم قائمة التشغيل أولاً"); return; }
           saveToPlaylist(pn);
         }
         else if (act === "open-comments") { renderCommentsList(); openSheet("sheet-comments"); }
@@ -587,7 +837,7 @@
       }
 
       document.addEventListener("click", function (e) {
-        var el = e.target.closest("[data-close],[data-tab],[data-play-shown],[data-play-all],[data-q],[data-pl],[data-seek],[data-act]");
+        var el = e.target.closest("[data-close],[data-ch-tab],[data-tab],[data-play-shown],[data-play-all],[data-play-hist],[data-play-vid-id],[data-q],[data-pl],[data-seek],[data-act]");
         if (el) handleAction(el);
       }, true);
 
@@ -611,7 +861,9 @@
         if (s > 0 && s % 300 === 0 && s !== state.lastAdSec) { state.lastAdSec = s; showAd(); }
       });
 
+      syncProfileUI();
       renderFeeds(false);
+      renderYouSection();
       updateSettingsUI();
 
       setTimeout(function () {
